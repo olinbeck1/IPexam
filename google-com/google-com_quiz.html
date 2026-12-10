@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест по лекции «Что будет, когда вводим google.com и нажимаем Enter»</title>
+<style>
+:root{--bg:#F3F4FA;--card:#fff;--text:#1E2233;--muted:#6B7280;--line:#E4E6F0;--accent:#5B5BD6;--accent-2:#7C5CE6;--ok:#16A34A;--ok-bg:#EAF7EF;--bad:#DC2626;--bad-bg:#FDECEC;--shadow:0 18px 50px rgba(30,34,51,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);background-image:radial-gradient(circle at 10% 0%,rgba(91,91,214,.08),transparent 40%),radial-gradient(circle at 90% 10%,rgba(124,92,230,.07),transparent 35%);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit}
+.app{max-width:940px;margin:0 auto;padding:28px 20px 64px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:15px}
+.brand-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 0 0 4px rgba(91,91,214,.12)}
+.brand small{color:var(--muted);font-weight:500}
+.btn{border:0;border-radius:14px;padding:14px 22px;font-weight:650;font-size:15px;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,opacity .18s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 10px 24px rgba(91,91,214,.28)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(91,91,214,.34)}
+.btn-primary:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--text)}
+.btn-ghost:hover{border-color:#C9CBE8;background:#FAFAFF}
+.btn-lg{padding:16px 28px;font-size:16px;border-radius:16px}
+.btn:focus-visible,.option:focus-within,select:focus-visible,input:focus-visible{outline:3px solid rgba(91,91,214,.28);outline-offset:2px}
+.hero{background:linear-gradient(160deg,#fff 0%,#F8F7FF 100%);border:1px solid var(--line);border-radius:28px;padding:44px;box-shadow:var(--shadow);position:relative;overflow:hidden;animation:rise .4s ease both}
+.hero::after{content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(91,91,214,.18),transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);background:#EEEDFF;padding:7px 12px;border-radius:99px;margin-bottom:18px}
+.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.08;letter-spacing:-.03em;margin:0 0 14px;max-width:740px;position:relative;z-index:1}
+.hero-sub{font-size:17px;line-height:1.55;color:var(--muted);max-width:660px;margin:0 0 22px;position:relative;z-index:1}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.hero-meta span{font-size:13px;color:#4B5563;background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:99px}
+.best{margin:14px 0 0;font-size:13px;color:var(--muted)}
+.how{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;animation:rise .45s ease both}
+.how h2{font-size:18px;margin:0 0 14px;letter-spacing:-.01em}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.how-item{background:#F8F8FD;border-radius:14px;padding:16px}
+.how-item span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.how-item b{display:block;font-size:14px;margin-bottom:4px}
+.how-item p{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.preview{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.preview .chip{font-size:12px;padding:6px 10px}
+.quiz-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:12px}
+.quiz-kicker{font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.quiz-count{font-size:22px;font-weight:750;letter-spacing:-.02em}
+.quiz-stats{display:flex;gap:18px;align-items:flex-end}
+.stat{text-align:right}
+.stat-num{display:block;font-size:20px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1}
+.stat-label{font-size:11px;color:var(--muted)}
+.progress{height:8px;background:#E7E8F2;border-radius:99px;overflow:hidden;margin-bottom:20px}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:var(--shadow);animation:rise .3s ease both}
+.q-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;font-size:12px;font-weight:650;padding:6px 10px;border-radius:8px;background:#F1F2F8;color:#4B5563;border:1px solid transparent;background:color-mix(in srgb,var(--chip,#5B5BD6) 10%,#fff);color:color-mix(in srgb,var(--chip,#5B5BD6) 82%,#000);border-color:color-mix(in srgb,var(--chip,#5B5BD6) 22%,#fff)}
+.type-label{font-size:12px;color:var(--muted)}
+.q-title{font-size:clamp(20px,3vw,25px);line-height:1.3;letter-spacing:-.02em;margin:0 0 10px}
+.q-help{color:var(--muted);font-size:14px;margin:0 0 18px}
+.answers{margin-top:18px}
+.options{display:grid;gap:10px}
+.option{display:flex;align-items:flex-start;gap:12px;padding:15px 16px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s;background:#fff;position:relative}
+.option:hover{border-color:#C9CBE8;background:#FAFAFF}
+.option input{position:absolute;opacity:0;pointer-events:none}
+.option .mark{width:20px;height:20px;border:2px solid #C9CCDA;border-radius:50%;flex:0 0 20px;margin-top:1px;position:relative;transition:.15s;background:#fff}
+.option.multi .mark{border-radius:6px}
+.option input:checked+.mark{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 4px #fff}
+.option.multi input:checked+.mark{box-shadow:none}
+.option.multi input:checked+.mark::after{content:"✓";color:#fff;font-size:13px;position:absolute;inset:0;display:grid;place-items:center}
+.option.selected{border-color:var(--accent);background:#F6F6FF}
+.option.correct{border-color:var(--ok);background:var(--ok-bg)}
+.option.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.option.correct .mark{border-color:var(--ok);background:var(--ok);box-shadow:inset 0 0 0 4px #fff}
+.option.wrong .mark{border-color:var(--bad);background:var(--bad);box-shadow:inset 0 0 0 4px #fff}
+.option-text{font-size:15px;line-height:1.45}
+.fill-input{width:100%;padding:16px 18px;font-size:17px;border:1.5px solid var(--line);border-radius:14px;outline:none;transition:.15s;background:#fff;color:var(--text)}
+.fill-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(91,91,214,.12)}
+.fill-input.correct{border-color:var(--ok);background:var(--ok-bg)}
+.fill-input.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.match-list{display:grid;gap:10px}
+.match-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+.match-left{font-weight:600;font-size:15px;line-height:1.35}
+.match-select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:14px;color:var(--text);outline:none;cursor:pointer}
+.match-select:focus{border-color:var(--accent)}
+.match-select.correct{border-color:var(--ok);background:var(--ok-bg)}
+.match-select.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.order-help{color:var(--muted);font-size:14px;margin:0 0 14px}
+.order-seq{display:flex;flex-wrap:wrap;gap:8px;min-height:58px;padding:12px;border:1.5px dashed #C9CCE6;border-radius:14px;background:#FAFAFF;margin-bottom:12px}
+.order-empty{color:#A0A3B5;font-size:14px;align-self:center}
+.order-pool{display:flex;flex-wrap:wrap;gap:8px}
+.chip-btn,.seq-chip{border:1.5px solid var(--line);background:#fff;color:var(--text);border-radius:12px;padding:10px 14px;font-size:14px;cursor:pointer;transition:.15s;font-family:inherit;text-align:left}
+.chip-btn:hover{border-color:var(--accent);background:#F6F6FF}
+.seq-chip{display:inline-flex;align-items:center;gap:8px;background:#F6F6FF;border-color:#D9D9F5}
+.seq-num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;flex:0 0 22px}
+.seq-chip.correct{border-color:var(--ok);background:var(--ok-bg)}
+.seq-chip.correct .seq-num{background:var(--ok)}
+.seq-chip.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.seq-chip.wrong .seq-num{background:var(--bad)}
+.chip-btn:disabled,.seq-chip:disabled{cursor:default;opacity:.9}
+.feedback{margin-top:18px;padding:18px;border-radius:16px;border:1px solid transparent;animation:rise .25s ease both}
+.feedback.ok{background:var(--ok-bg);border-color:#C7EBD4}
+.feedback.bad{background:var(--bad-bg);border-color:#F5C9C9}
+.feedback-head{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;margin-bottom:8px}
+.feedback.ok .feedback-head{color:#15803D}
+.feedback.bad .feedback-head{color:#B91C1C}
+.feedback-icon{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#16A34A;color:#fff;font-size:14px}
+.feedback.bad .feedback-icon{background:#DC2626}
+.feedback-correct{font-size:14px;margin-bottom:8px;color:#7F1D1D;line-height:1.45}
+.feedback-text{font-size:15px;line-height:1.55;color:#374151}
+.actions{margin-top:20px;display:flex;justify-content:flex-end}
+.result-card{background:#fff;border-radius:24px;padding:32px;box-shadow:var(--shadow);border:1px solid var(--line);animation:rise .35s ease both}
+.result-top{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.ring{--p:0;width:170px;height:170px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),#E9EAF3 0);display:grid;place-items:center;position:relative;flex:0 0 auto}
+.ring::before{content:"";width:132px;height:132px;border-radius:50%;background:#fff;grid-area:1/1}
+.ring-value{grid-area:1/1;position:relative;z-index:1;font-size:38px;font-weight:800;letter-spacing:-.03em}
+.ring-value small{font-size:16px;font-weight:600;color:var(--muted)}
+.result-info h2{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}
+.result-info p{margin:0;color:var(--muted);line-height:1.5}
+.result-stats{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap}
+.result-stat{background:#F7F7FC;border-radius:12px;padding:10px 14px}
+.result-stat b{display:block;font-size:18px}
+.result-stat span{font-size:12px;color:var(--muted)}
+.result-section{margin-top:28px}
+.result-section h3{font-size:16px;margin:0 0 12px;letter-spacing:-.01em}
+.section-list{display:grid;gap:8px}
+.section-row{display:grid;grid-template-columns:220px 1fr 52px;gap:12px;align-items:center;font-size:13px}
+.section-name{color:var(--text);line-height:1.3}
+.section-bar{height:8px;background:#EEF0F6;border-radius:99px;overflow:hidden}
+.section-fill{height:100%;border-radius:99px;background:var(--c);transition:width .5s ease}
+.section-score{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.mistakes{display:grid;gap:12px}
+.mistake{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.mistake-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.mistake-num{font-size:12px;color:var(--muted)}
+.mistake-q{font-weight:600;margin-bottom:8px;line-height:1.4}
+.mistake-row{font-size:14px;margin:3px 0;line-height:1.45}
+.mistake-row b{font-weight:600}
+.mistake-exp{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.empty-ok{background:var(--ok-bg);border:1px solid #C7EBD4;border-radius:14px;padding:16px;color:#15803D;font-size:14px;line-height:1.5}
+@media(max-width:700px){.how-grid{grid-template-columns:1fr}.hero{padding:30px 24px}.q-card{padding:22px 18px}.result-card{padding:24px 18px}.section-row{grid-template-columns:1fr 56px}.section-bar{display:none}.match-row{grid-template-columns:1fr}.quiz-count{font-size:19px}.result-top{gap:18px}.ring{width:140px;height:140px}.ring::before{width:108px;height:108px}.ring-value{font-size:32px}.brand small{display:none}.topbar{gap:10px}#topAction .btn{padding:8px 12px!important;font-size:12px!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="brand-dot"></span>Путь запроса <small>· интерактивный тест</small></div>
+    <div id="topAction"></div>
+  </div>
+  <main id="app"></main>
+</div>
+<script>
+
+const QUIZ_META = {"key": "google-com", "title": "Тест по лекции «Что будет, когда вводим google.com и нажимаем Enter»", "subtitle": "14 остановок пути запроса: от нажатия клавиши до отрисованной страницы", "badge": "Интерактивный тест · 30 вопросов", "chips": ["14 остановок", "30 вопросов", "5 типов заданий", "Разбор ошибок"], "how": [{"title": "Разминка", "text": "Начните с простых вопросов."}, {"title": "Середина", "text": "Соберите связи между блоками."}, {"title": "Финал", "text": "Восстановите маршрут целиком."}], "kicker": "Тест по лекции", "reviewKicker": "Повторение ошибок", "confirm": "Начать тест заново?"};
+const SECTIONS = {"intro": {"name": "1. Ввод g", "color": "#E05252"}, "enter": {"name": "2. Нажатие Enter", "color": "#8A7A6E"}, "url": {"name": "3. Разбор URL", "color": "#C9971C"}, "dns": {"name": "4. DNS", "color": "#1F9BBB"}, "socket": {"name": "5. Открытие сокета", "color": "#4F6BED"}, "tcp": {"name": "5.1. TCP Handshake", "color": "#5B4BD6"}, "tls": {"name": "6. TLS", "color": "#8E44AD"}, "http": {"name": "7. HTTP", "color": "#2C3E8F"}, "browser": {"name": "8. Внутри браузера", "color": "#1F9D55"}, "html": {"name": "9. Разбор HTML", "color": "#3FAE8C"}, "css": {"name": "10. Интерпретация CSS", "color": "#D98200"}, "render": {"name": "11. Рендеринг страницы", "color": "#E05252"}, "gpu": {"name": "12. Рендеринг GPU", "color": "#D96A6A"}, "exec": {"name": "13. Исполнение", "color": "#C0562E"}, "whole": {"name": "Вся лекция", "color": "#5B5BD6"}};
+const QUESTIONS = [{"id": 1, "section": "intro", "type": "single", "title": "Что использует автодополнение в адресной строке, пока вы вводите первую букву g?", "options": [{"t": "Историю поиска, закладки и частоту посещений", "ok": true}, {"t": "Только закладки", "ok": false}, {"t": "Только историю поиска", "ok": false}, {"t": "Только частоту посещений", "ok": false}], "explanation": "Автоподстановка (Autocomplete) опирается на три источника: историю поиска, закладки и частоту посещений. В режиме инкогнито истории нет, поэтому подсказки из неё не появляются."}, {"id": 2, "section": "enter", "type": "single", "title": "Что делает контроллер клавиатуры при нажатии Enter?", "options": [{"t": "Сканирует состояние переключателей и передаёт компьютеру код клавиши", "ok": true}, {"t": "Отправляет HTTP-запрос на сервер", "ok": false}, {"t": "Создаёт сокет в операционной системе", "ok": false}, {"t": "Шифрует нажатие алгоритмом TLS", "ok": false}], "explanation": "Контроллер клавиатуры сканирует матрицу, определяет состояние переключателей и формирует код клавиши. Передача идёт по USB или Bluetooth. Сеть и шифрование начинаются позже."}, {"id": 3, "section": "enter", "type": "fill", "title": "Какой числовой код имеет клавиша Enter на схеме лекции?", "help": "Впишите число.", "accept": ["13", "тринадцать"], "display": "13", "explanation": "Enter = 13 — это ASCII-код возврата каретки (CR). Не путайте с 10: 10 — перевод строки (LF)."}, {"id": 4, "section": "url", "type": "multi", "title": "На какие компоненты браузер разбирает URL? Выберите все подходящие.", "options": [{"t": "Протокол", "ok": true}, {"t": "Хост", "ok": true}, {"t": "Ресурс", "ok": true}, {"t": "MAC-адрес", "ok": false}, {"t": "Сертификат CA", "ok": false}], "explanation": "URL делится на протокол (HTTP/HTTPS), хост (google.com) и ресурс (/, index.html, index.php, tovar.html). MAC-адрес и сертификат к разбору URL не относятся."}, {"id": 5, "section": "url", "type": "single", "title": "Что происходит со строкой, в которой нет протокола, по логике схемы?", "options": [{"t": "Она уходит в поисковую машину", "ok": true}, {"t": "Она сразу открывается по HTTPS", "ok": false}, {"t": "Она конвертируется в Punycode", "ok": false}, {"t": "Она отправляется на DNS-сервер как есть", "ok": false}], "explanation": "Определение на схеме: «Это URL или поисковый запрос». Если протокола нет, строка считается поисковым запросом и уходит в поисковую машину. Punycode — отдельная проверка для кириллических доменов."}, {"id": 6, "section": "url", "type": "match", "title": "Сопоставьте элемент разбора URL с его ролью.", "pairs": [{"left": "HSTS (HTTP Strict Transport Security)", "right": "Сверяет домен со списком сайтов, которые обязаны работать по HTTPS"}, {"left": "домен баня.рф", "right": "Конвертирует кириллическое имя в Punycode"}, {"left": "ресурс /", "right": "Корень сайта; в примере ведёт к tovar.html"}, {"left": "хост google.com", "right": "Имя сервера, к которому идёт запрос"}], "explanation": "HSTS — политика обязательного HTTPS. Кириллический домен переводится в Punycode, потому что DNS работает с ASCII. Ресурс / — корень сайта, в примере он ведёт к tovar.html. Хост — имя сервера."}, {"id": 7, "section": "dns", "type": "order", "title": "Расставьте порядок поиска IP-адреса по схеме.", "items": ["Кэш браузера", "Файл hosts", "DNS-сервер провайдера (локальный роутер)", "Рекурсивный поиск: корневые → TLD → авторитетные"], "explanation": "Сначала браузер проверяет собственный кэш, затем файл hosts, затем DNS-сервер провайдера. Если локальный DNS не знает ответа, начинается рекурсивный поиск."}, {"id": 8, "section": "dns", "type": "single", "title": "Как работает ARP-запрос?", "options": [{"t": "Широковещательный запрос FF:FF:FF:FF:FF:FF, ответ приходит с MAC-адресом", "ok": true}, {"t": "Запрос к корневому серверу, ответ приходит с IP-адресом", "ok": false}, {"t": "Запрос к CA, ответ приходит с сертификатом", "ok": false}, {"t": "Запрос к HTTPD, ответ приходит с HTML", "ok": false}], "explanation": "ARP ищет MAC-адрес по IP-адресу. Запрос идёт широковещательно на FF:FF:FF:FF:FF:FF, устройство отвечает своим MAC-адресом. Это канальный уровень, а не DNS."}, {"id": 9, "section": "dns", "type": "single", "title": "Куда уходит ARP-запрос, если DNS-сервер находится в другой подсети?", "options": [{"t": "К шлюзу по умолчанию (default gateway)", "ok": true}, {"t": "К корневому DNS-серверу", "ok": false}, {"t": "К центру сертификации", "ok": false}, {"t": "К DNS-серверу в той же подсети", "ok": false}], "explanation": "Если адресат в другой подсети, машина не может достучаться до него напрямую. ARP-запрос идёт к шлюзу по умолчанию, default gateway. Если сервер в той же подсети, запрос идёт к нему."}, {"id": 10, "section": "dns", "type": "single", "title": "Кто участвует в рекурсивном поиске, если локальный DNS не знает ответа?", "options": [{"t": "Корневые серверы → TLD → авторитетные серверы", "ok": true}, {"t": "Авторитетные → TLD → корневые", "ok": false}, {"t": "Браузер → файл hosts → кэш", "ok": false}, {"t": "CA → сертификат → браузер", "ok": false}], "explanation": "Рекурсивный поиск идёт сверху вниз: корневые серверы знают зоны (ru, рф), TLD-серверы — домен верхнего уровня, авторитетные — конкретный домен и его IP."}, {"id": 11, "section": "socket", "type": "single", "title": "Что такое Socket API?", "options": [{"t": "Программный интерфейс для обмена данными между приложениями", "ok": true}, {"t": "Формат HTML-разметки", "ok": false}, {"t": "Список доверенных центров сертификации", "ok": false}, {"t": "Таблица DNS-записей", "ok": false}], "explanation": "Socket API — программный интерфейс, через который приложение просит ОС создать сокет и обмениваться данными. Сокет определяется IP-адресом и портом."}, {"id": 12, "section": "socket", "type": "fill", "title": "Какие порты по умолчанию используются для HTTP и HTTPS?", "help": "Впишите два числа через запятую: сначала HTTP, потом HTTPS.", "accept": ["80, 443", "80,443", "80 443", "80 и 443", "80/443"], "display": "80, 443", "explanation": "HTTP — порт 80, HTTPS — порт 443. Эти номера входят в адрес сокета вместе с IP-адресом."}, {"id": 13, "section": "socket", "type": "match", "title": "Сопоставьте уровень пакета с тем, что в него добавляется.", "pairs": [{"left": "Транспортный уровень", "right": "TCP-сегмент: порт назначения и исходный порт"}, {"left": "Сетевой уровень", "right": "IP-заголовок: IP-адрес сервера и текущей машины"}, {"left": "Канальный уровень", "right": "Заголовок кадра: MAC-адрес сетевой карты и шлюза"}], "explanation": "Порядок упаковки: TCP-сегмент → IP-заголовок → заголовок кадра. Порты на транспорте, IP на сети, MAC на канале."}, {"id": 14, "section": "tcp", "type": "order", "title": "Расставьте шаги TCP Handshake в правильном порядке.", "items": ["Клиент отправляет SYN и свой начальный номер последовательности x", "Сервер отвечает SYN+ACK: подтверждает x+1 и предлагает свой ISN y", "Клиент отправляет ACK и подтверждает ответ сервера"], "explanation": "Цель — надёжное соединение. После трёх шагов обе стороны согласовали начальные номера последовательности, и можно передавать данные."}, {"id": 15, "section": "tcp", "type": "multi", "title": "Что содержит первый пакет клиента в TCP Handshake?", "options": [{"t": "Флаг SYN", "ok": true}, {"t": "Начальный номер последовательности (ISN x)", "ok": true}, {"t": "Намерение установить соединение", "ok": true}, {"t": "Готовый HTML-код страницы", "ok": false}, {"t": "Симметричный мастер-ключ", "ok": false}], "explanation": "Первый пакет — SYN. В нём флаг SYN, начальный номер последовательности x и смысл «я хочу установить соединение». HTML и мастер-ключ появляются позже."}, {"id": 16, "section": "tls", "type": "multi", "title": "Какие три задачи решает TLS?", "options": [{"t": "Шифрование", "ok": true}, {"t": "Аутентификация", "ok": true}, {"t": "Целостность данных", "ok": true}, {"t": "Сжатие изображений", "ok": false}, {"t": "Кэширование HTML", "ok": false}], "explanation": "TLS обеспечивает шифрование, аутентификацию и целостность данных. Сжатие и кэширование — другие механизмы."}, {"id": 17, "section": "tls", "type": "single", "title": "Как клиент проверяет сертификат сервера?", "options": [{"t": "Сверяет его со списком доверенных CA", "ok": true}, {"t": "Сравнивает его с файлом hosts", "ok": false}, {"t": "Отправляет его DNS-серверу", "ok": false}, {"t": "Расшифровывает им HTML-код", "ok": false}], "explanation": "Сервер присылает публичный сертификат, подписанный центром сертификации (CA). Клиент проверяет подпись по списку доверенных CA. Если сертификат не проходит проверку, защищённое соединение не устанавливается."}, {"id": 18, "section": "tls", "type": "single", "title": "Что происходит в ClientKeyExchange?", "options": [{"t": "Клиент шифрует предварительный секрет публичным ключом сервера и отправляет обратно", "ok": true}, {"t": "Клиент отправляет серверу готовый HTML-код", "ok": false}, {"t": "Сервер отправляет клиенту список DNS-серверов", "ok": false}, {"t": "Клиент закрывает TCP-соединение", "ok": false}], "explanation": "Клиент генерирует предварительный секрет, шифрует его публичным ключом сервера и отправляет обратно. После этого обе стороны вычисляют общий симметричный мастер-ключ, и дальнейший трафик шифруется им."}, {"id": 19, "section": "http", "type": "single", "title": "Какая строка запроса отправляется на сервер по схеме?", "options": [{"t": "GET / HTTP 1.1", "ok": true}, {"t": "POST /google.com HTTP 1.1", "ok": false}, {"t": "SYN / HTTP 1.1", "ok": false}, {"t": "HOST google.com", "ok": false}], "explanation": "На схеме записано GET / HTTP 1.1: метод GET, путь /, версия HTTP 1.1. Стандартная запись — GET / HTTP/1.1. HOST — это заголовок, а не строка запроса."}, {"id": 20, "section": "http", "type": "match", "title": "Сопоставьте заголовок HTTP с его смыслом.", "pairs": [{"left": "HOST: google.com", "right": "Сообщает серверу, какой сайт запрошен"}, {"left": "CONNECTION: CLOSE", "right": "Просит закрыть соединение после ответа"}, {"left": "IF-MODIFIED-SINCE", "right": "Дата последнего изменения файла в кэше"}], "explanation": "Host нужен, потому что на одном IP могут работать разные сайты. Connection: close завершает соединение после ответа. If-Modified-Since позволяет серверу ответить 304 и сэкономить трафик."}, {"id": 21, "section": "http", "type": "single", "title": "Чем отличается ответ 200 OK от 304 NOT MODIFIED?", "options": [{"t": "200 приходит с телом HTML, 304 — без тела, файл берётся из кэша", "ok": true}, {"t": "200 приходит без тела, 304 — с телом", "ok": false}, {"t": "200 означает ошибку, 304 — успех", "ok": false}, {"t": "200 приходит только по HTTPS, 304 — только по HTTP", "ok": false}], "explanation": "200 OK — успешный ответ с HTML-кодом, если файл новый или его нет в кэше. 304 Not Modified — файл не менялся, сервер отвечает без тела, браузер берёт файл из кэша."}, {"id": 22, "section": "http", "type": "single", "title": "Что делает HTTPD на сервере?", "options": [{"t": "Разбирает запрос на метод, домен и путь, проверяет права и ищет содержимое", "ok": true}, {"t": "Строит DOM-дерево в браузере", "ok": false}, {"t": "Выполняет TCP Handshake", "ok": false}, {"t": "Конвертирует домен в Punycode", "ok": false}], "explanation": "HTTPD — веб-сервер. Он разбирает запрос, проверяет права доступа, ищет содержимое и парсит его. Динамические страницы собирает PHP."}, {"id": 23, "section": "browser", "type": "match", "title": "Сопоставьте модуль браузера с его функцией.", "pairs": [{"left": "UI", "right": "Адресная строка, кнопки, закладки"}, {"left": "Browser Engine", "right": "Координирует работу между UI и Rendering Engine"}, {"left": "Rendering Engine", "right": "Парсит HTML/CSS и выводит содержимое на экран"}, {"left": "Сетевой модуль", "right": "Обрабатывает HTTP-запросы"}, {"left": "Интерпретатор JavaScript", "right": "Парсит и выполняет JS-код"}, {"left": "Хранилище данных", "right": "Кэш, куки, localStorage, IndexedDB"}], "explanation": "UI — интерфейс, Browser Engine — координатор, Rendering Engine — отображение, сетевой модуль — HTTP, интерпретатор JavaScript — выполнение кода, хранилище — данные. Ещё есть UI BackEnd, он отвечает за отрисовку."}, {"id": 24, "section": "html", "type": "multi", "title": "Какие утверждения о DOM верны?", "options": [{"t": "DOM — результат парсинга HTML, дерево с корнем Document", "ok": true}, {"t": "Каждый тег представлен узлом", "ok": true}, {"t": "JavaScript может читать, изменять и добавлять узлы", "ok": true}, {"t": "DOM — это CSSOM-дерево стилей", "ok": false}, {"t": "DOM строится после Paint", "ok": false}], "explanation": "Парсинг HTML даёт DOM-дерево, корень — объект Document. Структура — иерархия объектов, каждый тег — узел. JavaScript читает, изменяет и добавляет узлы. DOM — мост между HTML и JS, а не CSSOM и не этап после Paint."}, {"id": 25, "section": "css", "type": "single", "title": "Откуда браузер берёт CSS-стили?", "options": [{"t": "Из внешних файлов, тега <style> и атрибута style", "ok": true}, {"t": "Только из файла hosts", "ok": false}, {"t": "Только из HTTP-заголовка Host", "ok": false}, {"t": "Только из TCP-сегмента", "ok": false}], "explanation": "Три источника CSS: внешние файлы, тег <style> и атрибут style. Результат разбора — CSSOM-дерево (CSS Object Model). Каскадность решает, какое правило победит."}, {"id": 26, "section": "render", "type": "single", "title": "Как строится Render Tree?", "options": [{"t": "DOM-дерево и CSSOM-дерево объединяются, остаются только видимые элементы", "ok": true}, {"t": "TCP-сегмент и IP-заголовок объединяются", "ok": false}, {"t": "Сертификат и ключ объединяются", "ok": false}, {"t": "HTML и PHP объединяются", "ok": false}], "explanation": "Render Tree = DOM + CSSOM. При фильтрации остаются видимые элементы; display: none отбрасывается. Затем Layout вычисляет координаты и размеры, Paint рисует пиксели."}, {"id": 27, "section": "render", "type": "match", "title": "Сопоставьте этап рендеринга с его задачей.", "pairs": [{"left": "Layout", "right": "Вычисляет точное положение по координатам и размер каждого элемента"}, {"left": "Paint", "right": "Отрисовывает пиксели на экране"}, {"left": "Слои", "right": "Нужны для анимации"}], "explanation": "Layout — геометрия, Paint — цвет, слои — движение. GPU ускоряет работу со слоями."}, {"id": 28, "section": "gpu", "type": "single", "title": "Чем GPU отличается от CPU по схеме?", "options": [{"t": "У GPU тысячи ядер для параллельных вычислений", "ok": true}, {"t": "У GPU нет ядер, он только хранит файлы", "ok": false}, {"t": "GPU работает только с DNS", "ok": false}, {"t": "GPU расшифровывает TLS-сертификаты", "ok": false}], "explanation": "GPU ускоряет сложную графику и анимацию. Его отличие — тысячи ядер для параллельных вычислений. Результат — плавная прокрутка. Технологии — OpenGL и Direct3D."}, {"id": 29, "section": "exec", "type": "order", "title": "Расставьте цикл исполнения страницы по порядку.", "items": ["Событие: клик, ввод или загрузка данных", "Скрипт JS", "Изменение DOM", "Перерисовка"], "explanation": "После загрузки HTML и CSS браузер запускает скрипты. Событие вызывает JS, скрипт меняет DOM, браузер перерисовывает страницу. Цикл повторяется."}, {"id": 30, "section": "whole", "type": "order", "title": "Восстановите маршрут лекции: расставьте 14 остановок в правильном порядке.", "items": ["Ввод g", "Нажатие Enter", "Разбор URL", "DNS", "Открытие сокета", "TCP Handshake", "TLS", "HTTP", "Внутри браузера", "Разбор HTML", "Интерпретация CSS", "Рендеринг страницы", "Рендеринг GPU", "Исполнение"], "explanation": "Маршрут: ввод → Enter → URL → DNS → сокет → TCP → TLS → HTTP → браузер → HTML → CSS → рендеринг → GPU → исполнение. Каждый блок передаёт результат следующему."}];
+
+const app = document.getElementById("app");
+const topAction = document.getElementById("topAction");
+const BEST_KEY = "quizBest_" + (QUIZ_META.key || "default") + "_v1";
+const TYPE_LABELS = {
+  single: "Один ответ",
+  multi: "Несколько ответов",
+  fill: "Впишите ответ",
+  match: "Сопоставьте",
+  order: "Расставьте по порядку"
+};
+
+let state = null;
+
+/* ---------- helpers ---------- */
+function $(sel, root = document) { return root.querySelector(sel); }
+function $$(sel, root = document) { return Array.from(root.querySelectorAll(sel)); }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function normalize(s) {
+  return String(s).toLowerCase().replace(/ё/g, "е").replace(/[.,;:!?()"«»]/g, " ").replace(/\s+/g, " ").trim();
+}
+function formatTime(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  const mm = String(m).padStart(2, "0"), ss = String(s).padStart(2, "0");
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+function getBest() {
+  try { return JSON.parse(localStorage.getItem(BEST_KEY)); } catch (e) { return null; }
+}
+function setBest(v) {
+  try { localStorage.setItem(BEST_KEY, JSON.stringify(v)); } catch (e) { /* ignore */ }
+}
+function currentQuestion() { return QUESTIONS[state.order[state.index]]; }
+function sectionChip(key) {
+  const s = SECTIONS[key];
+  return `<span class="chip" style="--chip:${s.color}">${escapeHtml(s.name)}</span>`;
+}
+
+/* ---------- start screen ---------- */
+function renderStart() {
+  stopTimer();
+  state = null;
+  topAction.innerHTML = "";
+  const best = getBest();
+  const bestText = best
+    ? `Лучший результат: ${best.score} из ${best.total} (${best.pct}%).`
+    : "Лучший результат появится после первого полного прохождения.";
+  const preview = Object.values(SECTIONS).map(s => `<span class="chip" style="--chip:${s.color}">${escapeHtml(s.name)}</span>`).join("");
+  const chips = (QUIZ_META.chips || []).map(c => `<span>${escapeHtml(c)}</span>`).join("");
+  const how = (QUIZ_META.how || []).map((h, i) => `<div class="how-item"><span>${i + 1}</span><b>${escapeHtml(h.title)}</b><p>${escapeHtml(h.text)}</p></div>`).join("");
+  app.innerHTML = `
+    <section class="hero">
+      <div class="hero-badge">${escapeHtml(QUIZ_META.badge || "Интерактивный тест · 30 вопросов")}</div>
+      <h1>${escapeHtml(QUIZ_META.title)}</h1>
+      <p class="hero-sub">${escapeHtml(QUIZ_META.subtitle || "")}</p>
+      <div class="hero-meta">${chips}</div>
+      <button class="btn btn-primary btn-lg" id="startBtn">Начать тест</button>
+      <p class="best">${bestText}</p>
+    </section>
+    <section class="how">
+      <h2>Как устроен тест</h2>
+      <div class="how-grid">${how}</div>
+      <div class="preview">${preview}</div>
+    </section>`;
+  $("#startBtn").addEventListener("click", () => startQuiz(QUESTIONS.map((_, i) => i)));
+}
+
+/* ---------- quiz ---------- */
+function startQuiz(order, reviewMode = false) {
+  stopTimer();
+  state = {
+    order, index: 0, answers: {}, score: 0, checked: false, reviewMode,
+    startedAt: Date.now(), timer: null, display: null, value: undefined,
+    match: null, orderSeq: []
+  };
+  state.timer = setInterval(updateTimer, 1000);
+  topAction.innerHTML = `<button class="btn btn-ghost" id="restartBtn" style="padding:10px 16px;font-size:13px">Начать заново</button>`;
+  $("#restartBtn").addEventListener("click", () => {
+    if (confirm(QUIZ_META.confirm || "Начать тест заново? Текущий прогресс будет потерян.")) renderStart();
+  });
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = currentQuestion();
+  state.checked = false;
+  prepareDisplay(q);
+  const total = state.order.length;
+  app.innerHTML = `
+    <div class="quiz-head">
+      <div>
+        <div class="quiz-kicker">${state.reviewMode ? (QUIZ_META.reviewKicker || "Повторение ошибок") : (QUIZ_META.kicker || "Тест по лекции")}</div>
+        <div class="quiz-count">Вопрос ${state.index + 1} из ${total}</div>
+      </div>
+      <div class="quiz-stats">
+        <div class="stat"><span class="stat-num" id="scoreNum">${state.score}</span><span class="stat-label">верно</span></div>
+        <div class="stat"><span class="stat-num" id="timer">00:00</span><span class="stat-label">время</span></div>
+      </div>
+    </div>
+    <div class="progress"><div class="progress-fill" id="progressFill" style="width:${(state.index / total) * 100}%"></div></div>
+    <section class="q-card">
+      <div class="q-meta">${sectionChip(q.section)}<span class="type-label">${TYPE_LABELS[q.type]}</span></div>
+      <h2 class="q-title">${escapeHtml(q.title)}</h2>
+      ${q.help ? `<p class="q-help">${escapeHtml(q.help)}</p>` : ""}
+      <div class="answers" id="answers">${answerAreaHTML(q)}</div>
+      <div class="feedback" id="feedback" hidden></div>
+      <div class="actions"><button class="btn btn-primary" id="checkBtn" disabled>Проверить</button></div>
+    </section>`;
+  attachAnswerEvents(q);
+  $("#checkBtn").addEventListener("click", checkAnswer);
+  updateCheckButton();
+}
+
+function prepareDisplay(q) {
+  state.display = {};
+  state.value = undefined;
+  state.match = null;
+  state.orderSeq = [];
+  if (q.type === "single" || q.type === "multi") {
+    state.display.options = shuffle(q.options.map((o, i) => ({ ...o, key: i })));
+    state.value = q.type === "multi" ? [] : undefined;
+  } else if (q.type === "fill") {
+    state.value = "";
+  } else if (q.type === "match") {
+    state.display.rights = shuffle(q.pairs.map((p, i) => ({ text: p.right, key: i })));
+    state.match = new Array(q.pairs.length).fill(-1);
+  } else if (q.type === "order") {
+    state.display.pool = shuffle(q.items.map((t, i) => ({ text: t, key: i })));
+  }
+}
+
+function answerAreaHTML(q) {
+  if (q.type === "single" || q.type === "multi") {
+    const cls = q.type === "multi" ? "option multi" : "option";
+    const inputType = q.type === "multi" ? "checkbox" : "radio";
+    return `<div class="options">${state.display.options.map((o, idx) => `
+      <label class="${cls}">
+        <input type="${inputType}" name="q" value="${idx}">
+        <span class="mark"></span>
+        <span class="option-text">${escapeHtml(o.t)}</span>
+      </label>`).join("")}</div>`;
+  }
+  if (q.type === "fill") {
+    return `<input class="fill-input" id="fillInput" type="text" autocomplete="off" spellcheck="false" placeholder="Ваш ответ">`;
+  }
+  if (q.type === "match") {
+    return `<div class="match-list">${q.pairs.map((p, i) => `
+      <div class="match-row">
+        <div class="match-left">${escapeHtml(p.left)}</div>
+        <select class="match-select" data-i="${i}">
+          <option value="-1">Выберите соответствие…</option>
+          ${state.display.rights.map(r => `<option value="${r.key}">${escapeHtml(r.text)}</option>`).join("")}
+        </select>
+      </div>`).join("")}</div>`;
+  }
+  if (q.type === "order") {
+    return `<p class="order-help">Нажимайте на карточки в правильном порядке. Нажмите на выбранную карточку, чтобы вернуть её назад. <b id="orderCount">Выбрано: 0 из ${q.items.length}</b> <button type="button" class="btn btn-ghost" id="orderReset" style="padding:6px 10px;font-size:12px;margin-left:6px">Сбросить</button></p>
+      <div class="order-seq" id="orderSeq"></div>
+      <div class="order-pool" id="orderPool"></div>`;
+  }
+  return "";
+}
+
+function attachAnswerEvents(q) {
+  if (q.type === "single") {
+    $$(".option").forEach(label => {
+      const input = label.querySelector("input");
+      input.addEventListener("change", () => {
+        state.value = Number(input.value);
+        $$(".option").forEach(l => l.classList.toggle("selected", l === label));
+        updateCheckButton();
+      });
+    });
+  } else if (q.type === "multi") {
+    $$(".option").forEach(label => {
+      const input = label.querySelector("input");
+      input.addEventListener("change", () => {
+        state.value = $$(".option input:checked").map(i => Number(i.value));
+        label.classList.toggle("selected", input.checked);
+        updateCheckButton();
+      });
+    });
+  } else if (q.type === "fill") {
+    const input = $("#fillInput");
+    input.addEventListener("input", () => {
+      state.value = input.value;
+      updateCheckButton();
+    });
+    input.focus();
+  } else if (q.type === "match") {
+    $$(".match-select").forEach(sel => {
+      sel.addEventListener("change", () => {
+        state.match[Number(sel.dataset.i)] = Number(sel.value);
+        updateCheckButton();
+      });
+    });
+  } else if (q.type === "order") {
+    $("#orderPool").addEventListener("click", e => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn || state.checked) return;
+      state.orderSeq.push(Number(btn.dataset.key));
+      renderOrder();
+      updateCheckButton();
+    });
+    $("#orderSeq").addEventListener("click", e => {
+      const btn = e.target.closest(".seq-chip");
+      if (!btn || state.checked) return;
+      const pos = Number(btn.dataset.pos);
+      state.orderSeq.splice(pos, 1);
+      renderOrder();
+      updateCheckButton();
+    });
+    $("#orderReset").addEventListener("click", () => {
+      if (state.checked) return;
+      state.orderSeq = [];
+      renderOrder();
+      updateCheckButton();
+    });
+    renderOrder();
+  }
+}
+
+function renderOrder() {
+  const q = currentQuestion();
+  const seqEl = $("#orderSeq"), poolEl = $("#orderPool");
+  if (!seqEl || !poolEl) return;
+  if (state.orderSeq.length === 0) {
+    seqEl.innerHTML = `<span class="order-empty">Нажимайте на карточки ниже в правильном порядке…</span>`;
+  } else {
+    seqEl.innerHTML = state.orderSeq.map((key, pos) => `
+      <button type="button" class="seq-chip" data-key="${key}" data-pos="${pos}">
+        <span class="seq-num">${pos + 1}</span>${escapeHtml(q.items[key])}
+      </button>`).join("");
+  }
+  poolEl.innerHTML = state.display.pool
+    .filter(item => !state.orderSeq.includes(item.key))
+    .map(item => `<button type="button" class="chip-btn" data-key="${item.key}">${escapeHtml(item.text)}</button>`)
+    .join("");
+  const cnt = $("#orderCount");
+  if (cnt) cnt.textContent = `Выбрано: ${state.orderSeq.length} из ${q.items.length}`;
+}
+
+function isAnswered() {
+  const q = currentQuestion();
+  if (q.type === "single") return typeof state.value === "number";
+  if (q.type === "multi") return Array.isArray(state.value) && state.value.length > 0;
+  if (q.type === "fill") return String(state.value || "").trim().length > 0;
+  if (q.type === "match") return state.match.every(v => v !== -1);
+  if (q.type === "order") return state.orderSeq.length === q.items.length;
+  return false;
+}
+
+function updateCheckButton() {
+  const btn = $("#checkBtn");
+  if (!btn) return;
+  btn.disabled = state.checked || !isAnswered();
+}
+
+function updateScore() {
+  const el = $("#scoreNum");
+  if (el) el.textContent = state.score;
+}
+
+function updateProgress() {
+  const el = $("#progressFill");
+  if (el) el.style.width = `${((state.index + 1) / state.order.length) * 100}%`;
+}
+
+function updateTimer() {
+  if (!state) return;
+  const el = $("#timer");
+  if (!el) return;
+  el.textContent = formatTime(Math.floor((Date.now() - state.startedAt) / 1000));
+}
+
+function stopTimer() {
+  if (state && state.timer) { clearInterval(state.timer); state.timer = null; }
+}
+/* ---------- checking ---------- */
+function checkAnswer() {
+  if (!state || state.checked) return;
+  const q = currentQuestion();
+  if (!isAnswered()) return;
+  state.checked = true;
+  let correct = false;
+  let correctText = "";
+
+  if (q.type === "single") {
+    correct = !!state.display.options[state.value].ok;
+    correctText = q.options.find(o => o.ok).t;
+    markOptions();
+  } else if (q.type === "multi") {
+    const chosen = new Set(state.value);
+    const ok = new Set(state.display.options.map((o, i) => (o.ok ? i : -1)).filter(i => i >= 0));
+    correct = chosen.size === ok.size && Array.from(chosen).every(i => ok.has(i));
+    correctText = q.options.filter(o => o.ok).map(o => o.t).join("; ");
+    markOptions();
+  } else if (q.type === "fill") {
+    correct = q.accept.some(a => normalize(a) === normalize(state.value));
+    correctText = q.display;
+    const input = $("#fillInput");
+    if (input) {
+      input.disabled = true;
+      input.classList.add(correct ? "correct" : "wrong");
+    }
+  } else if (q.type === "match") {
+    correct = state.match.every((v, i) => v === i);
+    correctText = q.pairs.map(p => `${p.left} → ${p.right}`).join("; ");
+    markMatch();
+  } else if (q.type === "order") {
+    correct = state.orderSeq.every((key, i) => key === i);
+    correctText = q.items.join(" → ");
+    markOrder();
+  }
+
+  state.answers[q.id] = { correct, yourText: formatYourAnswer(q) };
+  if (correct) state.score++;
+  updateScore();
+  updateProgress();
+  showFeedback(q, correct, correctText);
+}
+
+function markOptions() {
+  $$(".option").forEach((label, idx) => {
+    const input = label.querySelector("input");
+    const opt = state.display.options[idx];
+    input.disabled = true;
+    if (opt.ok) label.classList.add("correct");
+    if (input.checked && !opt.ok) label.classList.add("wrong");
+    label.classList.remove("selected");
+  });
+}
+
+function markMatch() {
+  $$(".match-select").forEach((sel, i) => {
+    sel.disabled = true;
+    sel.classList.add(state.match[i] === i ? "correct" : "wrong");
+  });
+}
+
+function markOrder() {
+  $$(".seq-chip").forEach((el, i) => {
+    el.classList.add(state.orderSeq[i] === i ? "correct" : "wrong");
+    el.disabled = true;
+  });
+  $$(".chip-btn").forEach(el => { el.disabled = true; });
+}
+
+function formatYourAnswer(q) {
+  if (q.type === "single") return state.display.options[state.value]?.t || "—";
+  if (q.type === "multi") return state.value.map(i => state.display.options[i].t).join("; ") || "—";
+  if (q.type === "fill") return state.value || "—";
+  if (q.type === "match") return q.pairs.map((p, i) => {
+    const r = state.display.rights.find(x => x.key === state.match[i]);
+    return `${p.left} → ${r ? r.text : "—"}`;
+  }).join("; ");
+  if (q.type === "order") return state.orderSeq.map(k => q.items[k]).join(" → ") || "—";
+  return "—";
+}
+
+function formatCorrectAnswer(q) {
+  if (q.type === "single") return q.options.find(o => o.ok).t;
+  if (q.type === "multi") return q.options.filter(o => o.ok).map(o => o.t).join("; ");
+  if (q.type === "fill") return q.display;
+  if (q.type === "match") return q.pairs.map(p => `${p.left} → ${p.right}`).join("; ");
+  if (q.type === "order") return q.items.join(" → ");
+  return "—";
+}
+
+function showFeedback(q, correct, correctText) {
+  const fb = $("#feedback");
+  if (!fb) return;
+  fb.hidden = false;
+  fb.className = "feedback " + (correct ? "ok" : "bad");
+  let html = `<div class="feedback-head"><span class="feedback-icon">${correct ? "✓" : "✕"}</span><span>${correct ? "Верно" : "Неверно"}</span></div>`;
+  if (!correct) {
+    html += `<div class="feedback-correct"><b>Правильный ответ:</b> ${escapeHtml(correctText)}</div>`;
+    if (q.type === "fill") html += `<div class="feedback-correct"><b>Ваш ответ:</b> ${escapeHtml(state.value || "—")}</div>`;
+  }
+  html += `<div class="feedback-text">${escapeHtml(q.explanation)}</div>`;
+  fb.innerHTML = html;
+  const actions = $(".actions");
+  const last = state.index === state.order.length - 1;
+  actions.innerHTML = `<button class="btn btn-primary" id="nextBtn">${last ? "Показать результат" : "Далее"}</button>`;
+  $("#nextBtn").addEventListener("click", nextQuestion);
+  $("#nextBtn").focus();
+  fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function nextQuestion() {
+  if (state.index < state.order.length - 1) {
+    state.index++;
+    renderQuestion();
+  } else {
+    renderResult();
+  }
+}
+
+/* ---------- result ---------- */
+function renderResult() {
+  stopTimer();
+  const total = state.order.length;
+  const score = state.score;
+  const pct = Math.round((score / total) * 100);
+  const time = Math.floor((Date.now() - state.startedAt) / 1000);
+  const stats = {};
+  state.order.forEach(qi => {
+    const q = QUESTIONS[qi];
+    const s = SECTIONS[q.section];
+    if (!stats[s.name]) stats[s.name] = { total: 0, correct: 0, color: s.color };
+    stats[s.name].total++;
+    if (state.answers[q.id] && state.answers[q.id].correct) stats[s.name].correct++;
+  });
+  const mistakes = state.order.filter(qi => !(state.answers[QUESTIONS[qi].id] && state.answers[QUESTIONS[qi].id].correct));
+
+  let best = getBest();
+  let newBest = false;
+  if (!state.reviewMode && state.order.length === QUESTIONS.length) {
+    if (!best || pct > best.pct) {
+      best = { pct, score, total, date: new Date().toISOString() };
+      setBest(best);
+      newBest = true;
+    }
+  }
+
+  const sectionRows = Object.entries(stats).map(([name, s]) => {
+    const p = Math.round((s.correct / s.total) * 100);
+    return `<div class="section-row">
+      <div class="section-name">${escapeHtml(name)}</div>
+      <div class="section-bar"><div class="section-fill" style="--c:${s.color};width:${p}%"></div></div>
+      <div class="section-score">${s.correct}/${s.total}</div>
+    </div>`;
+  }).join("");
+
+  const mistakeCards = mistakes.map(qi => {
+    const q = QUESTIONS[qi];
+    const a = state.answers[q.id];
+    return `<div class="mistake">
+      <div class="mistake-head">${sectionChip(q.section)}<span class="mistake-num">Вопрос ${q.id}</span></div>
+      <div class="mistake-q">${escapeHtml(q.title)}</div>
+      <div class="mistake-row"><b>Ваш ответ:</b> ${escapeHtml(a ? a.yourText : "—")}</div>
+      <div class="mistake-row"><b>Правильно:</b> ${escapeHtml(formatCorrectAnswer(q))}</div>
+      <div class="mistake-exp">${escapeHtml(q.explanation)}</div>
+    </div>`;
+  }).join("");
+
+  const message = pct >= 93
+    ? "Отлично. Вы можете восстановить лекцию и объяснить связи между блоками."
+    : pct >= 80
+      ? "Хорошо. Основные блоки на месте, осталось закрыть несколько пробелов."
+      : pct >= 60
+        ? "Нормально. Вернитесь к слабым блокам и пройдите тест ещё раз."
+        : "Пока рано останавливаться. Прочитайте конспект по слабым блокам и повторите попытку.";
+
+  topAction.innerHTML = `<button class="btn btn-ghost" id="restartTop" style="padding:10px 16px;font-size:13px">Начать заново</button>`;
+  $("#restartTop").addEventListener("click", renderStart);
+
+  app.innerHTML = `
+    <section class="result-card">
+      <div class="result-top">
+        <div class="ring" style="--p:${pct}"><div class="ring-value">${pct}<small>%</small></div></div>
+        <div class="result-info">
+          <h2>${score} из ${total}</h2>
+          <p>${message}</p>
+          <div class="result-stats">
+            <div class="result-stat"><b>${score}</b><span>верных</span></div>
+            <div class="result-stat"><b>${total - score}</b><span>ошибок</span></div>
+            <div class="result-stat"><b>${formatTime(time)}</b><span>время</span></div>
+            ${newBest ? `<div class="result-stat"><b>★</b><span>новый рекорд</span></div>` : ""}
+          </div>
+        </div>
+      </div>
+      <div class="result-section">
+        <h3>Результат по блокам</h3>
+        <div class="section-list">${sectionRows}</div>
+      </div>
+      <div class="result-section">
+        <h3>${mistakes.length ? "Что стоит повторить" : "Ошибок нет"}</h3>
+        ${mistakes.length ? `<div class="mistakes">${mistakeCards}</div>` : `<div class="empty-ok">Все вопросы этого прохода решены верно. Попробуйте пересказать лекцию по скелету без подсказок — это следующий уровень проверки.</div>`}
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-primary" id="againBtn">Пройти заново</button>
+        ${mistakes.length ? `<button class="btn btn-ghost" id="reviewBtn">Повторить ошибки (${mistakes.length})</button>` : ""}
+        <button class="btn btn-ghost" id="homeBtn">В начало</button>
+      </div>
+    </section>`;
+
+  $("#againBtn").addEventListener("click", () => startQuiz(QUESTIONS.map((_, i) => i)));
+  if (mistakes.length) $("#reviewBtn").addEventListener("click", () => reviewMistakes(mistakes));
+  $("#homeBtn").addEventListener("click", renderStart);
+}
+
+function reviewMistakes(mistakes) {
+  if (!mistakes || !mistakes.length) return;
+  startQuiz(mistakes.slice(), true);
+}
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", e => {
+  if (!state) return;
+  if (e.key === "Enter") {
+    const tag = document.activeElement ? document.activeElement.tagName : "";
+    if (tag === "SELECT" || tag === "TEXTAREA") return;
+    if (!state.checked) {
+      const btn = $("#checkBtn");
+      if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+    } else {
+      const next = $("#nextBtn");
+      if (next) { e.preventDefault(); next.click(); }
+    }
+    return;
+  }
+  if (state.checked) return;
+  const q = currentQuestion();
+  if ((q.type === "single" || q.type === "multi") && /^[1-9]$/.test(e.key)) {
+    const idx = Number(e.key) - 1;
+    const labels = $$(".option");
+    if (!labels[idx]) return;
+    const input = labels[idx].querySelector("input");
+    if (!input) return;
+    if (q.type === "multi") input.checked = !input.checked;
+    else input.checked = true;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    e.preventDefault();
+  }
+});
+
+renderStart();
+</script>
+</body>
+</html>

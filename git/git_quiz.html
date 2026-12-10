@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git и GitHub</title>
+<style>
+:root{--bg:#F3F4FA;--card:#fff;--text:#1E2233;--muted:#6B7280;--line:#E4E6F0;--accent:#5B5BD6;--accent-2:#7C5CE6;--ok:#16A34A;--ok-bg:#EAF7EF;--bad:#DC2626;--bad-bg:#FDECEC;--shadow:0 18px 50px rgba(30,34,51,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);background-image:radial-gradient(circle at 10% 0%,rgba(91,91,214,.08),transparent 40%),radial-gradient(circle at 90% 10%,rgba(124,92,230,.07),transparent 35%);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit}
+.app{max-width:940px;margin:0 auto;padding:28px 20px 64px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:15px}
+.brand-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 0 0 4px rgba(91,91,214,.12)}
+.brand small{color:var(--muted);font-weight:500}
+.btn{border:0;border-radius:14px;padding:14px 22px;font-weight:650;font-size:15px;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,opacity .18s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 10px 24px rgba(91,91,214,.28)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(91,91,214,.34)}
+.btn-primary:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--text)}
+.btn-ghost:hover{border-color:#C9CBE8;background:#FAFAFF}
+.btn-lg{padding:16px 28px;font-size:16px;border-radius:16px}
+.btn:focus-visible,.option:focus-within,select:focus-visible,input:focus-visible{outline:3px solid rgba(91,91,214,.28);outline-offset:2px}
+.hero{background:linear-gradient(160deg,#fff 0%,#F8F7FF 100%);border:1px solid var(--line);border-radius:28px;padding:44px;box-shadow:var(--shadow);position:relative;overflow:hidden;animation:rise .4s ease both}
+.hero::after{content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(91,91,214,.18),transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);background:#EEEDFF;padding:7px 12px;border-radius:99px;margin-bottom:18px}
+.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.08;letter-spacing:-.03em;margin:0 0 14px;max-width:740px;position:relative;z-index:1}
+.hero-sub{font-size:17px;line-height:1.55;color:var(--muted);max-width:660px;margin:0 0 22px;position:relative;z-index:1}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.hero-meta span{font-size:13px;color:#4B5563;background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:99px}
+.best{margin:14px 0 0;font-size:13px;color:var(--muted)}
+.how{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;animation:rise .45s ease both}
+.how h2{font-size:18px;margin:0 0 14px;letter-spacing:-.01em}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.how-item{background:#F8F8FD;border-radius:14px;padding:16px}
+.how-item span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.how-item b{display:block;font-size:14px;margin-bottom:4px}
+.how-item p{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.preview{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.preview .chip{font-size:12px;padding:6px 10px}
+.quiz-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:12px}
+.quiz-kicker{font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.quiz-count{font-size:22px;font-weight:750;letter-spacing:-.02em}
+.quiz-stats{display:flex;gap:18px;align-items:flex-end}
+.stat{text-align:right}
+.stat-num{display:block;font-size:20px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1}
+.stat-label{font-size:11px;color:var(--muted)}
+.progress{height:8px;background:#E7E8F2;border-radius:99px;overflow:hidden;margin-bottom:20px}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:var(--shadow);animation:rise .3s ease both}
+.q-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;font-size:12px;font-weight:650;padding:6px 10px;border-radius:8px;background:#F1F2F8;color:#4B5563;border:1px solid transparent;background:color-mix(in srgb,var(--chip,#5B5BD6) 10%,#fff);color:color-mix(in srgb,var(--chip,#5B5BD6) 82%,#000);border-color:color-mix(in srgb,var(--chip,#5B5BD6) 22%,#fff)}
+.type-label{font-size:12px;color:var(--muted)}
+.q-title{font-size:clamp(20px,3vw,25px);line-height:1.3;letter-spacing:-.02em;margin:0 0 10px}
+.q-help{color:var(--muted);font-size:14px;margin:0 0 18px}
+.answers{margin-top:18px}
+.options{display:grid;gap:10px}
+.option{display:flex;align-items:flex-start;gap:12px;padding:15px 16px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s;background:#fff;position:relative}
+.option:hover{border-color:#C9CBE8;background:#FAFAFF}
+.option input{position:absolute;opacity:0;pointer-events:none}
+.option .mark{width:20px;height:20px;border:2px solid #C9CCDA;border-radius:50%;flex:0 0 20px;margin-top:1px;position:relative;transition:.15s;background:#fff}
+.option.multi .mark{border-radius:6px}
+.option input:checked+.mark{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 4px #fff}
+.option.multi input:checked+.mark{box-shadow:none}
+.option.multi input:checked+.mark::after{content:"✓";color:#fff;font-size:13px;position:absolute;inset:0;display:grid;place-items:center}
+.option.selected{border-color:var(--accent);background:#F6F6FF}
+.option.correct{border-color:var(--ok);background:var(--ok-bg)}
+.option.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.option.correct .mark{border-color:var(--ok);background:var(--ok);box-shadow:inset 0 0 0 4px #fff}
+.option.wrong .mark{border-color:var(--bad);background:var(--bad);box-shadow:inset 0 0 0 4px #fff}
+.option-text{font-size:15px;line-height:1.45}
+.fill-input{width:100%;padding:16px 18px;font-size:17px;border:1.5px solid var(--line);border-radius:14px;outline:none;transition:.15s;background:#fff;color:var(--text)}
+.fill-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(91,91,214,.12)}
+.fill-input.correct{border-color:var(--ok);background:var(--ok-bg)}
+.fill-input.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.match-list{display:grid;gap:10px}
+.match-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+.match-left{font-weight:600;font-size:15px;line-height:1.35}
+.match-select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:14px;color:var(--text);outline:none;cursor:pointer}
+.match-select:focus{border-color:var(--accent)}
+.match-select.correct{border-color:var(--ok);background:var(--ok-bg)}
+.match-select.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.order-help{color:var(--muted);font-size:14px;margin:0 0 14px}
+.order-seq{display:flex;flex-wrap:wrap;gap:8px;min-height:58px;padding:12px;border:1.5px dashed #C9CCE6;border-radius:14px;background:#FAFAFF;margin-bottom:12px}
+.order-empty{color:#A0A3B5;font-size:14px;align-self:center}
+.order-pool{display:flex;flex-wrap:wrap;gap:8px}
+.chip-btn,.seq-chip{border:1.5px solid var(--line);background:#fff;color:var(--text);border-radius:12px;padding:10px 14px;font-size:14px;cursor:pointer;transition:.15s;font-family:inherit;text-align:left}
+.chip-btn:hover{border-color:var(--accent);background:#F6F6FF}
+.seq-chip{display:inline-flex;align-items:center;gap:8px;background:#F6F6FF;border-color:#D9D9F5}
+.seq-num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;flex:0 0 22px}
+.seq-chip.correct{border-color:var(--ok);background:var(--ok-bg)}
+.seq-chip.correct .seq-num{background:var(--ok)}
+.seq-chip.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.seq-chip.wrong .seq-num{background:var(--bad)}
+.chip-btn:disabled,.seq-chip:disabled{cursor:default;opacity:.9}
+.feedback{margin-top:18px;padding:18px;border-radius:16px;border:1px solid transparent;animation:rise .25s ease both}
+.feedback.ok{background:var(--ok-bg);border-color:#C7EBD4}
+.feedback.bad{background:var(--bad-bg);border-color:#F5C9C9}
+.feedback-head{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;margin-bottom:8px}
+.feedback.ok .feedback-head{color:#15803D}
+.feedback.bad .feedback-head{color:#B91C1C}
+.feedback-icon{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#16A34A;color:#fff;font-size:14px}
+.feedback.bad .feedback-icon{background:#DC2626}
+.feedback-correct{font-size:14px;margin-bottom:8px;color:#7F1D1D;line-height:1.45}
+.feedback-text{font-size:15px;line-height:1.55;color:#374151}
+.actions{margin-top:20px;display:flex;justify-content:flex-end}
+.result-card{background:#fff;border-radius:24px;padding:32px;box-shadow:var(--shadow);border:1px solid var(--line);animation:rise .35s ease both}
+.result-top{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.ring{--p:0;width:170px;height:170px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),#E9EAF3 0);display:grid;place-items:center;position:relative;flex:0 0 auto}
+.ring::before{content:"";width:132px;height:132px;border-radius:50%;background:#fff;grid-area:1/1}
+.ring-value{grid-area:1/1;position:relative;z-index:1;font-size:38px;font-weight:800;letter-spacing:-.03em}
+.ring-value small{font-size:16px;font-weight:600;color:var(--muted)}
+.result-info h2{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}
+.result-info p{margin:0;color:var(--muted);line-height:1.5}
+.result-stats{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap}
+.result-stat{background:#F7F7FC;border-radius:12px;padding:10px 14px}
+.result-stat b{display:block;font-size:18px}
+.result-stat span{font-size:12px;color:var(--muted)}
+.result-section{margin-top:28px}
+.result-section h3{font-size:16px;margin:0 0 12px;letter-spacing:-.01em}
+.section-list{display:grid;gap:8px}
+.section-row{display:grid;grid-template-columns:220px 1fr 52px;gap:12px;align-items:center;font-size:13px}
+.section-name{color:var(--text);line-height:1.3}
+.section-bar{height:8px;background:#EEF0F6;border-radius:99px;overflow:hidden}
+.section-fill{height:100%;border-radius:99px;background:var(--c);transition:width .5s ease}
+.section-score{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.mistakes{display:grid;gap:12px}
+.mistake{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.mistake-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.mistake-num{font-size:12px;color:var(--muted)}
+.mistake-q{font-weight:600;margin-bottom:8px;line-height:1.4}
+.mistake-row{font-size:14px;margin:3px 0;line-height:1.45}
+.mistake-row b{font-weight:600}
+.mistake-exp{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.empty-ok{background:var(--ok-bg);border:1px solid #C7EBD4;border-radius:14px;padding:16px;color:#15803D;font-size:14px;line-height:1.5}
+@media(max-width:700px){.how-grid{grid-template-columns:1fr}.hero{padding:30px 24px}.q-card{padding:22px 18px}.result-card{padding:24px 18px}.section-row{grid-template-columns:1fr 56px}.section-bar{display:none}.match-row{grid-template-columns:1fr}.quiz-count{font-size:19px}.result-top{gap:18px}.ring{width:140px;height:140px}.ring::before{width:108px;height:108px}.ring-value{font-size:32px}.brand small{display:none}.topbar{gap:10px}#topAction .btn{padding:8px 12px!important;font-size:12px!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="brand-dot"></span>Путь запроса <small>· интерактивный тест</small></div>
+    <div id="topAction"></div>
+  </div>
+  <main id="app"></main>
+</div>
+<script>
+
+const QUIZ_META = {"key": "git", "title": "Git и GitHub", "subtitle": "Путь файла от рабочей директории до удалённого репозитория", "badge": "Интерактивный тест · 30 вопросов", "chips": ["Контроль версий", "Коммиты и ветки", "GitHub и Pull Request", "CI/CD и GitHub Actions"], "how": [{"title": "Читайте вопрос", "text": "Вспомните, на каком уровне Git происходит действие и в каком состоянии находится файл."}, {"title": "Выбирайте ответ", "text": "Обращайте внимание на последовательность операций и различия между похожими командами."}, {"title": "Повторите ошибки", "text": "После теста разберите неверные ответы и восстановите путь изменений от рабочей директории до GitHub."}], "kicker": "Тест по лекции", "reviewKicker": "Повторение ошибок", "confirm": "Начать тест заново? Текущий прогресс будет потерян."};
+const SECTIONS = {"vcs-osnovy": {"name": "1. Git и системы контроля версий", "color": "#E05252"}, "put-faila": {"name": "2. Уровни работы и состояния файла", "color": "#E58A36"}, "commit-branch": {"name": "3. Коммиты и ветки", "color": "#D6A62E"}, "merge-head-diff": {"name": "4. Слияние, HEAD, теги и diff", "color": "#58A66A"}, "remote-komandy": {"name": "5. Удалённый репозиторий и команды обмена", "color": "#3498A5"}, "fork-pr": {"name": "6. Fork, Pull Request и Open Source", "color": "#477CC1"}, "actions-pages": {"name": "7. GitHub Actions, CI/CD и GitHub Pages", "color": "#8059A6"}, "whole": {"name": "Весь материал", "color": "#586273"}};
+const QUESTIONS = [{"id": 1, "section": "vcs-osnovy", "type": "single", "title": "Чем распределённая VCS отличается от централизованной?", "options": [{"t": "У каждого участника есть полная копия репозитория", "ok": true}, {"t": "Репозиторий хранится только на одном сервере", "ok": false}, {"t": "Она не сохраняет историю изменений", "ok": false}, {"t": "Она работает только с файлами HTML и CSS", "ok": false}], "explanation": "В распределённых системах, таких как Git, каждый участник получает полную копию репозитория и его истории."}, {"id": 2, "section": "put-faila", "type": "single", "title": "Какая последовательность приводит изменения из рабочей директории на GitHub?", "options": [{"t": "Рабочая директория → индекс → локальный репозиторий → удалённый репозиторий", "ok": true}, {"t": "Удалённый репозиторий → индекс → рабочая директория → локальный репозиторий", "ok": false}, {"t": "Рабочая директория → удалённый репозиторий → индекс → локальный репозиторий", "ok": false}, {"t": "Индекс → рабочая директория → удалённый репозиторий → локальный репозиторий", "ok": false}], "explanation": "Изменения сначала подготавливают в индексе, затем фиксируют локальным коммитом и отправляют на сервер."}, {"id": 3, "section": "put-faila", "type": "single", "title": "Для чего в репозитории используют файл .gitignore?", "options": [{"t": "Чтобы указать файлы, которые Git не должен отслеживать", "ok": true}, {"t": "Чтобы описать проект для новых участников", "ok": false}, {"t": "Чтобы указать тип лицензии проекта", "ok": false}, {"t": "Чтобы сохранить сообщения всех коммитов", "ok": false}], "explanation": "Файл .gitignore перечисляет файлы и папки, которые не нужно включать в отслеживаемые изменения Git."}, {"id": 4, "section": "commit-branch", "type": "single", "title": "Какой коммит лучше всего соответствует рекомендациям лекции?", "options": [{"t": "Один завершённый коммит с кратким и осмысленным описанием одной задачи", "ok": true}, {"t": "Один коммит со всеми изменениями проекта и сообщением «разное»", "ok": false}, {"t": "Несколько коммитов с одинаковым сообщением «правки»", "ok": false}, {"t": "Коммит без описания, чтобы сэкономить время", "ok": false}], "explanation": "Хороший коммит атомарен, завершён и описан кратко и осмысленно, чтобы его содержание было понятно из истории."}, {"id": 5, "section": "commit-branch", "type": "multi", "title": "Какие два свойства относятся к хорошему коммиту?", "options": [{"t": "Атомарность — коммит решает одну ограниченную задачу", "ok": true}, {"t": "Завершённость — изменение в коммите доведено до логического конца", "ok": true}, {"t": "Обязательное включение всех изменений проекта", "ok": false}, {"t": "Отсутствие сообщения о внесённых изменениях", "ok": false}, {"t": "Обязательное создание новой ветки для каждого файла", "ok": false}], "explanation": "Атомарность и завершённость помогают связывать коммит с одной понятной и законченной частью работы."}, {"id": 6, "section": "commit-branch", "type": "single", "title": "Зачем разработчик создаёт отдельную ветку feature-*?", "options": [{"t": "Чтобы разрабатывать новую функцию отдельно от основной ветки и затем провести Code Review", "ok": true}, {"t": "Чтобы навсегда заменить удалённый репозиторий локальным", "ok": false}, {"t": "Чтобы автоматически превратить изменения в тег", "ok": false}, {"t": "Чтобы отключить сохранение истории коммитов", "ok": false}], "explanation": "Отдельная ветка служит песочницей для новой функции и позволяет не подвергать main незавершённым изменениям."}, {"id": 7, "section": "merge-head-diff", "type": "single", "title": "Какие маркеры помогают найти конфликт слияния в файле?", "options": [{"t": "<<<<<<<, =======, >>>>>>>", "ok": true}, {"t": "HEAD, ORIGIN, FETCH", "ok": false}, {"t": "README, LICENSE, .gitignore", "ok": false}, {"t": "MODIFIED, STAGED, COMMITTED", "ok": false}], "explanation": "Git отмечает конфликтные участки маркерами <<<<<<<, ======= и >>>>>>>, чтобы разработчик мог выбрать итоговый вариант."}, {"id": 8, "section": "remote-komandy", "type": "single", "title": "Чем Fetch origin отличается от Pull origin?", "options": [{"t": "Fetch проверяет и получает сведения о новых изменениях без слияния, а Pull получает изменения с сервера", "ok": true}, {"t": "Fetch отправляет локальные коммиты, а Pull создаёт копию репозитория", "ok": false}, {"t": "Fetch фиксирует изменения локально, а Pull открывает Pull Request", "ok": false}, {"t": "Между Fetch и Pull нет различий", "ok": false}], "explanation": "Fetch позволяет проверить новые изменения на сервере, не объединяя их с текущей локальной веткой."}, {"id": 9, "section": "merge-head-diff", "type": "single", "title": "На что указывает HEAD?", "options": [{"t": "На текущий коммит", "ok": true}, {"t": "На список файлов, исключённых через .gitignore", "ok": false}, {"t": "На виртуальную машину GitHub Actions", "ok": false}, {"t": "На имя удалённого репозитория по умолчанию", "ok": false}], "explanation": "HEAD — указатель на текущий коммит, относительно которого Git определяет положение пользователя в истории."}, {"id": 10, "section": "remote-komandy", "type": "match", "title": "Соотнесите термин с его назначением", "pairs": [{"left": "Clone", "right": "Создание локальной копии удалённого репозитория"}, {"left": "Push", "right": "Отправка локальных коммитов на сервер"}, {"left": "Origin", "right": "Имя удалённого репозитория по умолчанию"}, {"left": "Remote", "right": "Ссылка на удалённый репозиторий"}], "explanation": "Эти термины описывают разные части обмена данными между локальным репозиторием и удалённым."}, {"id": 11, "section": "fork-pr", "type": "single", "title": "Какова правильная последовательность участия в Open Source через Fork и PR?", "options": [{"t": "Fork → изменения → PR → Review → Merge", "ok": true}, {"t": "Review → Merge → Fork → PR → изменения", "ok": false}, {"t": "PR → Fork → Merge → изменения → Review", "ok": false}, {"t": "Изменения → Merge → Review → Fork → PR", "ok": false}], "explanation": "Сначала создают личную копию чужого репозитория, затем вносят изменения и предлагают их через PR на рассмотрение."}, {"id": 12, "section": "actions-pages", "type": "multi", "title": "Какие два утверждения правильно описывают GitHub Actions и CI/CD?", "options": [{"t": "Workflow — набор действий, описанный в YAML-файле", "ok": true}, {"t": "Runner — виртуальная машина, на которой выполняются задания", "ok": true}, {"t": "Step — копия удалённого репозитория на компьютере разработчика", "ok": false}, {"t": "CI означает ручное размещение сайта без проверок", "ok": false}, {"t": "CD — это только просмотр истории коммитов", "ok": false}], "explanation": "Workflow состоит из действий, а Runner предоставляет среду для их выполнения; CI автоматизирует проверки, CD — доставку и развёртывание."}, {"id": 13, "section": "actions-pages", "type": "single", "title": "Какую задачу решает GitHub Pages?", "options": [{"t": "Размещает статические файлы сайта, например HTML и CSS", "ok": true}, {"t": "Заменяет Git и хранит только локальные коммиты", "ok": false}, {"t": "Автоматически разрешает любые конфликты слияния", "ok": false}, {"t": "Создаёт лицензию проекта по истории изменений", "ok": false}], "explanation": "GitHub Pages позволяет публиковать статические сайты, созданные, например, из файлов HTML и CSS."}, {"id": 14, "section": "put-faila", "type": "match", "title": "Соотнесите состояние файла с его положением в работе", "pairs": [{"left": "Modified", "right": "Изменён в рабочей директории, но ещё не подготовлен"}, {"left": "Staged", "right": "Изменения помещены в индекс"}, {"left": "Committed", "right": "Изменения зафиксированы в локальном репозитории"}, {"left": "Push после Commit", "right": "Локальные коммиты отправляются в удалённый репозиторий"}], "explanation": "Состояния показывают продвижение файла от незакоммиченной правки к локальной фиксации и публикации на сервере."}, {"id": 15, "section": "put-faila", "type": "order", "title": "Расположите уровни пути файла от начала работы до GitHub", "items": ["Рабочая директория", "Индекс (Staging Area)", "Локальный репозиторий", "Удалённый репозиторий"], "explanation": "Путь изменений проходит через рабочую директорию и индекс, после чего коммит попадает в локальную историю и может быть отправлен на GitHub."}, {"id": 16, "section": "vcs-osnovy", "type": "single", "title": "Что хранит копия участника в распределённой VCS?", "options": [{"t": "У каждого участника есть полная копия репозитория", "ok": true}, {"t": "Все изменения доступны только на единственном сервере", "ok": false}, {"t": "Она хранит только текущие версии файлов без истории", "ok": false}, {"t": "Для работы в ней обязательно используют GitHub Desktop", "ok": false}], "explanation": "В распределённой VCS участники получают полные копии репозитория; к этому типу относятся Git и Mercurial."}, {"id": 17, "section": "put-faila", "type": "single", "title": "Где оказывается подготовленное к фиксации изменение?", "options": [{"t": "В индексе, или Staging Area", "ok": true}, {"t": "Сразу в удалённом репозитории", "ok": false}, {"t": "В файле README.md", "ok": false}, {"t": "Только в истории GitHub Pages", "ok": false}], "explanation": "Индекс — промежуточный уровень между рабочей директорией и локальным репозиторием, куда помещают подготовленные изменения."}, {"id": 18, "section": "commit-branch", "type": "multi", "title": "Какие свойства помогают сделать коммит хорошим?", "options": [{"t": "Он атомарен и описывает завершённое изменение", "ok": true}, {"t": "Его сообщение осмысленно и кратко, обычно 10–72 символа", "ok": true}, {"t": "Он обязательно включает все файлы проекта", "ok": false}, {"t": "Его сообщение должно состоять только из хеша SHA-1", "ok": false}, {"t": "Он должен объединять несколько не связанных между собой задач", "ok": false}], "explanation": "Хороший коммит фиксирует одно понятное завершённое изменение и сообщает о нём кратким осмысленным текстом."}, {"id": 19, "section": "remote-komandy", "type": "single", "title": "Что отличает Fetch от Pull?", "options": [{"t": "Fetch проверяет новые изменения без слияния, а Pull получает их с сервера и объединяет", "ok": true}, {"t": "Fetch отправляет коммиты на сервер, а Pull создаёт локальную копию", "ok": false}, {"t": "Fetch фиксирует изменения локально, а Pull показывает diff", "ok": false}, {"t": "Fetch создаёт ветку, а Pull удаляет её после слияния", "ok": false}], "explanation": "Fetch позволяет узнать о новых изменениях удалённого репозитория, не сливая их с текущей локальной веткой."}, {"id": 20, "section": "put-faila", "type": "match", "title": "Соотнесите состояние файла с его описанием.", "pairs": [{"left": "Modified", "right": "Файл изменён в рабочей директории, но ещё не зафиксирован"}, {"left": "Staged", "right": "Изменение отмечено и находится в индексе"}, {"left": "Committed", "right": "Изменение сохранено в локальном репозитории"}], "explanation": "Три состояния показывают продвижение изменения: от рабочей директории через индекс к сохранённому коммиту."}, {"id": 21, "section": "put-faila", "type": "order", "title": "Расположите уровни работы с файлом от начала к публикации.", "items": ["Рабочая директория", "Индекс (Staging Area)", "Локальный репозиторий", "Удалённый репозиторий"], "explanation": "Обычный путь изменения проходит от редактирования файла через подготовку и локальный коммит к отправке на GitHub."}, {"id": 22, "section": "merge-head-diff", "type": "fill", "title": "Как называется указатель на текущий коммит?", "help": "Введите термин из лекции.", "accept": ["HEAD", "head"], "display": "HEAD", "explanation": "HEAD указывает на текущий коммит, поэтому помогает определить, на какой точке истории находится работа."}, {"id": 23, "section": "vcs-osnovy", "type": "fill", "title": "Какой файл задаёт файлы и папки, которые Git не должен отслеживать?", "help": "Укажите имя файла вместе с точкой в начале.", "accept": [".gitignore"], "display": ".gitignore", "explanation": "Файл .gitignore перечисляет то, что не нужно отслеживать в репозитории, например локальные или временные файлы."}, {"id": 24, "section": "actions-pages", "type": "match", "title": "Соотнесите элементы GitHub Actions с их значением.", "pairs": [{"left": "Workflow", "right": "Набор действий, описанный в YAML-файле"}, {"left": "Runner", "right": "Виртуальная машина, на которой выполняются действия"}, {"left": "CI", "right": "Автоматическая проверка кода при каждом изменении"}, {"left": "CD", "right": "Автоматическая доставка и развёртывание"}], "explanation": "В Workflow задают автоматизированные действия, а Runner выполняет их; CI проверяет код, CD отвечает за доставку и развёртывание."}, {"id": 25, "section": "merge-head-diff", "type": "single", "title": "Какие маркеры могут появиться в файле при конфликте слияния?", "options": [{"t": "<<<<<<<, =======, >>>>>>>", "ok": true}, {"t": "Modified, Staged, Committed", "ok": false}, {"t": "Clone, Fetch, Push", "ok": false}, {"t": "Plan, Create, Test", "ok": false}], "explanation": "При конфликте Git отмечает сталкивающиеся фрагменты маркерами, чтобы разработчик мог разрешить расхождение вручную."}, {"id": 26, "section": "vcs-osnovy", "type": "multi", "title": "Какие утверждения о Git соответствуют лекции?", "options": [{"t": "Git создан Линусом Торвальдсом в 2005 году для разработки ядра Linux", "ok": true}, {"t": "Git относится к распределённым системам контроля версий", "ok": true}, {"t": "Git является централизованной системой, как SVN", "ok": false}, {"t": "Git предназначен только для публикации статических сайтов", "ok": false}], "explanation": "Git появился в 2005 году для работы над ядром Linux и хранит полную копию репозитория у каждого участника."}, {"id": 27, "section": "fork-pr", "type": "single", "title": "Что означает Fork при участии в чужом Open Source-проекте?", "options": [{"t": "Создание личной копии чужого репозитория на GitHub", "ok": true}, {"t": "Отправку локальных коммитов в свой удалённый репозиторий", "ok": false}, {"t": "Просмотр различий между двумя версиями файла", "ok": false}, {"t": "Автоматическое развёртывание сайта после проверки", "ok": false}], "explanation": "Fork создаёт личную копию чужого репозитория на GitHub, в которой можно подготовить изменения для предложения проекту."}, {"id": 28, "section": "fork-pr", "type": "order", "title": "Расположите этапы участия в чужом проекте через Fork и PR.", "items": ["Сделать Fork репозитория", "Внести изменения в личную копию", "Создать Pull Request", "Пройти Review", "Дождаться Merge изменений"], "explanation": "В Open Source сначала создают Fork и вносят правки, затем предлагают их через PR, проходят проверку и после одобрения получают Merge."}, {"id": 29, "section": "merge-head-diff", "type": "single", "title": "Для чего используют diff?", "options": [{"t": "Чтобы показать различия между двумя версиями", "ok": true}, {"t": "Чтобы указать тип лицензии проекта", "ok": false}, {"t": "Чтобы создать личную копию чужого репозитория", "ok": false}, {"t": "Чтобы отправить локальные коммиты на сервер", "ok": false}], "explanation": "Diff показывает, чем отличаются две версии, и помогает увидеть, какие именно строки были добавлены или изменены."}, {"id": 30, "section": "whole", "type": "order", "title": "Расположите этапы лекции так, чтобы проследить путь от задачи контроля версий до совместной автоматизированной публикации.", "items": ["Понять назначение VCS и отличие централизованной системы от распределённой", "Проследить путь файла от рабочей директории через индекс и локальный репозиторий к удалённому", "Зафиксировать завершённые изменения коммитами и вести отдельную работу в ветках", "Объединять ветки, разрешать конфликты и использовать HEAD и diff для работы с историей", "Обмениваться изменениями через remote, push, pull, fetch и clone", "Предлагать изменения через Fork и Pull Request, проходить Code Review", "Настроить автоматические проверки и доставку через CI/CD и GitHub Actions, а статические файлы размещать на GitHub Pages"], "explanation": "Эта последовательность связывает основы контроля версий с перемещением файла, сохранением истории, командной работой и автоматизацией публикации."}];
+
+const app = document.getElementById("app");
+const topAction = document.getElementById("topAction");
+const BEST_KEY = "quizBest_" + (QUIZ_META.key || "default") + "_v1";
+const TYPE_LABELS = {
+  single: "Один ответ",
+  multi: "Несколько ответов",
+  fill: "Впишите ответ",
+  match: "Сопоставьте",
+  order: "Расставьте по порядку"
+};
+
+let state = null;
+
+/* ---------- helpers ---------- */
+function $(sel, root = document) { return root.querySelector(sel); }
+function $$(sel, root = document) { return Array.from(root.querySelectorAll(sel)); }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function normalize(s) {
+  return String(s).toLowerCase().replace(/ё/g, "е").replace(/[.,;:!?()"«»]/g, " ").replace(/\s+/g, " ").trim();
+}
+function formatTime(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  const mm = String(m).padStart(2, "0"), ss = String(s).padStart(2, "0");
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+function getBest() {
+  try { return JSON.parse(localStorage.getItem(BEST_KEY)); } catch (e) { return null; }
+}
+function setBest(v) {
+  try { localStorage.setItem(BEST_KEY, JSON.stringify(v)); } catch (e) { /* ignore */ }
+}
+function currentQuestion() { return QUESTIONS[state.order[state.index]]; }
+function sectionChip(key) {
+  const s = SECTIONS[key];
+  return `<span class="chip" style="--chip:${s.color}">${escapeHtml(s.name)}</span>`;
+}
+
+/* ---------- start screen ---------- */
+function renderStart() {
+  stopTimer();
+  state = null;
+  topAction.innerHTML = "";
+  const best = getBest();
+  const bestText = best
+    ? `Лучший результат: ${best.score} из ${best.total} (${best.pct}%).`
+    : "Лучший результат появится после первого полного прохождения.";
+  const preview = Object.values(SECTIONS).map(s => `<span class="chip" style="--chip:${s.color}">${escapeHtml(s.name)}</span>`).join("");
+  const chips = (QUIZ_META.chips || []).map(c => `<span>${escapeHtml(c)}</span>`).join("");
+  const how = (QUIZ_META.how || []).map((h, i) => `<div class="how-item"><span>${i + 1}</span><b>${escapeHtml(h.title)}</b><p>${escapeHtml(h.text)}</p></div>`).join("");
+  app.innerHTML = `
+    <section class="hero">
+      <div class="hero-badge">${escapeHtml(QUIZ_META.badge || "Интерактивный тест · 30 вопросов")}</div>
+      <h1>${escapeHtml(QUIZ_META.title)}</h1>
+      <p class="hero-sub">${escapeHtml(QUIZ_META.subtitle || "")}</p>
+      <div class="hero-meta">${chips}</div>
+      <button class="btn btn-primary btn-lg" id="startBtn">Начать тест</button>
+      <p class="best">${bestText}</p>
+    </section>
+    <section class="how">
+      <h2>Как устроен тест</h2>
+      <div class="how-grid">${how}</div>
+      <div class="preview">${preview}</div>
+    </section>`;
+  $("#startBtn").addEventListener("click", () => startQuiz(QUESTIONS.map((_, i) => i)));
+}
+
+/* ---------- quiz ---------- */
+function startQuiz(order, reviewMode = false) {
+  stopTimer();
+  state = {
+    order, index: 0, answers: {}, score: 0, checked: false, reviewMode,
+    startedAt: Date.now(), timer: null, display: null, value: undefined,
+    match: null, orderSeq: []
+  };
+  state.timer = setInterval(updateTimer, 1000);
+  topAction.innerHTML = `<button class="btn btn-ghost" id="restartBtn" style="padding:10px 16px;font-size:13px">Начать заново</button>`;
+  $("#restartBtn").addEventListener("click", () => {
+    if (confirm(QUIZ_META.confirm || "Начать тест заново? Текущий прогресс будет потерян.")) renderStart();
+  });
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = currentQuestion();
+  state.checked = false;
+  prepareDisplay(q);
+  const total = state.order.length;
+  app.innerHTML = `
+    <div class="quiz-head">
+      <div>
+        <div class="quiz-kicker">${state.reviewMode ? (QUIZ_META.reviewKicker || "Повторение ошибок") : (QUIZ_META.kicker || "Тест по лекции")}</div>
+        <div class="quiz-count">Вопрос ${state.index + 1} из ${total}</div>
+      </div>
+      <div class="quiz-stats">
+        <div class="stat"><span class="stat-num" id="scoreNum">${state.score}</span><span class="stat-label">верно</span></div>
+        <div class="stat"><span class="stat-num" id="timer">00:00</span><span class="stat-label">время</span></div>
+      </div>
+    </div>
+    <div class="progress"><div class="progress-fill" id="progressFill" style="width:${(state.index / total) * 100}%"></div></div>
+    <section class="q-card">
+      <div class="q-meta">${sectionChip(q.section)}<span class="type-label">${TYPE_LABELS[q.type]}</span></div>
+      <h2 class="q-title">${escapeHtml(q.title)}</h2>
+      ${q.help ? `<p class="q-help">${escapeHtml(q.help)}</p>` : ""}
+      <div class="answers" id="answers">${answerAreaHTML(q)}</div>
+      <div class="feedback" id="feedback" hidden></div>
+      <div class="actions"><button class="btn btn-primary" id="checkBtn" disabled>Проверить</button></div>
+    </section>`;
+  attachAnswerEvents(q);
+  $("#checkBtn").addEventListener("click", checkAnswer);
+  updateCheckButton();
+}
+
+function prepareDisplay(q) {
+  state.display = {};
+  state.value = undefined;
+  state.match = null;
+  state.orderSeq = [];
+  if (q.type === "single" || q.type === "multi") {
+    state.display.options = shuffle(q.options.map((o, i) => ({ ...o, key: i })));
+    state.value = q.type === "multi" ? [] : undefined;
+  } else if (q.type === "fill") {
+    state.value = "";
+  } else if (q.type === "match") {
+    state.display.rights = shuffle(q.pairs.map((p, i) => ({ text: p.right, key: i })));
+    state.match = new Array(q.pairs.length).fill(-1);
+  } else if (q.type === "order") {
+    state.display.pool = shuffle(q.items.map((t, i) => ({ text: t, key: i })));
+  }
+}
+
+function answerAreaHTML(q) {
+  if (q.type === "single" || q.type === "multi") {
+    const cls = q.type === "multi" ? "option multi" : "option";
+    const inputType = q.type === "multi" ? "checkbox" : "radio";
+    return `<div class="options">${state.display.options.map((o, idx) => `
+      <label class="${cls}">
+        <input type="${inputType}" name="q" value="${idx}">
+        <span class="mark"></span>
+        <span class="option-text">${escapeHtml(o.t)}</span>
+      </label>`).join("")}</div>`;
+  }
+  if (q.type === "fill") {
+    return `<input class="fill-input" id="fillInput" type="text" autocomplete="off" spellcheck="false" placeholder="Ваш ответ">`;
+  }
+  if (q.type === "match") {
+    return `<div class="match-list">${q.pairs.map((p, i) => `
+      <div class="match-row">
+        <div class="match-left">${escapeHtml(p.left)}</div>
+        <select class="match-select" data-i="${i}">
+          <option value="-1">Выберите соответствие…</option>
+          ${state.display.rights.map(r => `<option value="${r.key}">${escapeHtml(r.text)}</option>`).join("")}
+        </select>
+      </div>`).join("")}</div>`;
+  }
+  if (q.type === "order") {
+    return `<p class="order-help">Нажимайте на карточки в правильном порядке. Нажмите на выбранную карточку, чтобы вернуть её назад. <b id="orderCount">Выбрано: 0 из ${q.items.length}</b> <button type="button" class="btn btn-ghost" id="orderReset" style="padding:6px 10px;font-size:12px;margin-left:6px">Сбросить</button></p>
+      <div class="order-seq" id="orderSeq"></div>
+      <div class="order-pool" id="orderPool"></div>`;
+  }
+  return "";
+}
+
+function attachAnswerEvents(q) {
+  if (q.type === "single") {
+    $$(".option").forEach(label => {
+      const input = label.querySelector("input");
+      input.addEventListener("change", () => {
+        state.value = Number(input.value);
+        $$(".option").forEach(l => l.classList.toggle("selected", l === label));
+        updateCheckButton();
+      });
+    });
+  } else if (q.type === "multi") {
+    $$(".option").forEach(label => {
+      const input = label.querySelector("input");
+      input.addEventListener("change", () => {
+        state.value = $$(".option input:checked").map(i => Number(i.value));
+        label.classList.toggle("selected", input.checked);
+        updateCheckButton();
+      });
+    });
+  } else if (q.type === "fill") {
+    const input = $("#fillInput");
+    input.addEventListener("input", () => {
+      state.value = input.value;
+      updateCheckButton();
+    });
+    input.focus();
+  } else if (q.type === "match") {
+    $$(".match-select").forEach(sel => {
+      sel.addEventListener("change", () => {
+        state.match[Number(sel.dataset.i)] = Number(sel.value);
+        updateCheckButton();
+      });
+    });
+  } else if (q.type === "order") {
+    $("#orderPool").addEventListener("click", e => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn || state.checked) return;
+      state.orderSeq.push(Number(btn.dataset.key));
+      renderOrder();
+      updateCheckButton();
+    });
+    $("#orderSeq").addEventListener("click", e => {
+      const btn = e.target.closest(".seq-chip");
+      if (!btn || state.checked) return;
+      const pos = Number(btn.dataset.pos);
+      state.orderSeq.splice(pos, 1);
+      renderOrder();
+      updateCheckButton();
+    });
+    $("#orderReset").addEventListener("click", () => {
+      if (state.checked) return;
+      state.orderSeq = [];
+      renderOrder();
+      updateCheckButton();
+    });
+    renderOrder();
+  }
+}
+
+function renderOrder() {
+  const q = currentQuestion();
+  const seqEl = $("#orderSeq"), poolEl = $("#orderPool");
+  if (!seqEl || !poolEl) return;
+  if (state.orderSeq.length === 0) {
+    seqEl.innerHTML = `<span class="order-empty">Нажимайте на карточки ниже в правильном порядке…</span>`;
+  } else {
+    seqEl.innerHTML = state.orderSeq.map((key, pos) => `
+      <button type="button" class="seq-chip" data-key="${key}" data-pos="${pos}">
+        <span class="seq-num">${pos + 1}</span>${escapeHtml(q.items[key])}
+      </button>`).join("");
+  }
+  poolEl.innerHTML = state.display.pool
+    .filter(item => !state.orderSeq.includes(item.key))
+    .map(item => `<button type="button" class="chip-btn" data-key="${item.key}">${escapeHtml(item.text)}</button>`)
+    .join("");
+  const cnt = $("#orderCount");
+  if (cnt) cnt.textContent = `Выбрано: ${state.orderSeq.length} из ${q.items.length}`;
+}
+
+function isAnswered() {
+  const q = currentQuestion();
+  if (q.type === "single") return typeof state.value === "number";
+  if (q.type === "multi") return Array.isArray(state.value) && state.value.length > 0;
+  if (q.type === "fill") return String(state.value || "").trim().length > 0;
+  if (q.type === "match") return state.match.every(v => v !== -1);
+  if (q.type === "order") return state.orderSeq.length === q.items.length;
+  return false;
+}
+
+function updateCheckButton() {
+  const btn = $("#checkBtn");
+  if (!btn) return;
+  btn.disabled = state.checked || !isAnswered();
+}
+
+function updateScore() {
+  const el = $("#scoreNum");
+  if (el) el.textContent = state.score;
+}
+
+function updateProgress() {
+  const el = $("#progressFill");
+  if (el) el.style.width = `${((state.index + 1) / state.order.length) * 100}%`;
+}
+
+function updateTimer() {
+  if (!state) return;
+  const el = $("#timer");
+  if (!el) return;
+  el.textContent = formatTime(Math.floor((Date.now() - state.startedAt) / 1000));
+}
+
+function stopTimer() {
+  if (state && state.timer) { clearInterval(state.timer); state.timer = null; }
+}
+/* ---------- checking ---------- */
+function checkAnswer() {
+  if (!state || state.checked) return;
+  const q = currentQuestion();
+  if (!isAnswered()) return;
+  state.checked = true;
+  let correct = false;
+  let correctText = "";
+
+  if (q.type === "single") {
+    correct = !!state.display.options[state.value].ok;
+    correctText = q.options.find(o => o.ok).t;
+    markOptions();
+  } else if (q.type === "multi") {
+    const chosen = new Set(state.value);
+    const ok = new Set(state.display.options.map((o, i) => (o.ok ? i : -1)).filter(i => i >= 0));
+    correct = chosen.size === ok.size && Array.from(chosen).every(i => ok.has(i));
+    correctText = q.options.filter(o => o.ok).map(o => o.t).join("; ");
+    markOptions();
+  } else if (q.type === "fill") {
+    correct = q.accept.some(a => normalize(a) === normalize(state.value));
+    correctText = q.display;
+    const input = $("#fillInput");
+    if (input) {
+      input.disabled = true;
+      input.classList.add(correct ? "correct" : "wrong");
+    }
+  } else if (q.type === "match") {
+    correct = state.match.every((v, i) => v === i);
+    correctText = q.pairs.map(p => `${p.left} → ${p.right}`).join("; ");
+    markMatch();
+  } else if (q.type === "order") {
+    correct = state.orderSeq.every((key, i) => key === i);
+    correctText = q.items.join(" → ");
+    markOrder();
+  }
+
+  state.answers[q.id] = { correct, yourText: formatYourAnswer(q) };
+  if (correct) state.score++;
+  updateScore();
+  updateProgress();
+  showFeedback(q, correct, correctText);
+}
+
+function markOptions() {
+  $$(".option").forEach((label, idx) => {
+    const input = label.querySelector("input");
+    const opt = state.display.options[idx];
+    input.disabled = true;
+    if (opt.ok) label.classList.add("correct");
+    if (input.checked && !opt.ok) label.classList.add("wrong");
+    label.classList.remove("selected");
+  });
+}
+
+function markMatch() {
+  $$(".match-select").forEach((sel, i) => {
+    sel.disabled = true;
+    sel.classList.add(state.match[i] === i ? "correct" : "wrong");
+  });
+}
+
+function markOrder() {
+  $$(".seq-chip").forEach((el, i) => {
+    el.classList.add(state.orderSeq[i] === i ? "correct" : "wrong");
+    el.disabled = true;
+  });
+  $$(".chip-btn").forEach(el => { el.disabled = true; });
+}
+
+function formatYourAnswer(q) {
+  if (q.type === "single") return state.display.options[state.value]?.t || "—";
+  if (q.type === "multi") return state.value.map(i => state.display.options[i].t).join("; ") || "—";
+  if (q.type === "fill") return state.value || "—";
+  if (q.type === "match") return q.pairs.map((p, i) => {
+    const r = state.display.rights.find(x => x.key === state.match[i]);
+    return `${p.left} → ${r ? r.text : "—"}`;
+  }).join("; ");
+  if (q.type === "order") return state.orderSeq.map(k => q.items[k]).join(" → ") || "—";
+  return "—";
+}
+
+function formatCorrectAnswer(q) {
+  if (q.type === "single") return q.options.find(o => o.ok).t;
+  if (q.type === "multi") return q.options.filter(o => o.ok).map(o => o.t).join("; ");
+  if (q.type === "fill") return q.display;
+  if (q.type === "match") return q.pairs.map(p => `${p.left} → ${p.right}`).join("; ");
+  if (q.type === "order") return q.items.join(" → ");
+  return "—";
+}
+
+function showFeedback(q, correct, correctText) {
+  const fb = $("#feedback");
+  if (!fb) return;
+  fb.hidden = false;
+  fb.className = "feedback " + (correct ? "ok" : "bad");
+  let html = `<div class="feedback-head"><span class="feedback-icon">${correct ? "✓" : "✕"}</span><span>${correct ? "Верно" : "Неверно"}</span></div>`;
+  if (!correct) {
+    html += `<div class="feedback-correct"><b>Правильный ответ:</b> ${escapeHtml(correctText)}</div>`;
+    if (q.type === "fill") html += `<div class="feedback-correct"><b>Ваш ответ:</b> ${escapeHtml(state.value || "—")}</div>`;
+  }
+  html += `<div class="feedback-text">${escapeHtml(q.explanation)}</div>`;
+  fb.innerHTML = html;
+  const actions = $(".actions");
+  const last = state.index === state.order.length - 1;
+  actions.innerHTML = `<button class="btn btn-primary" id="nextBtn">${last ? "Показать результат" : "Далее"}</button>`;
+  $("#nextBtn").addEventListener("click", nextQuestion);
+  $("#nextBtn").focus();
+  fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function nextQuestion() {
+  if (state.index < state.order.length - 1) {
+    state.index++;
+    renderQuestion();
+  } else {
+    renderResult();
+  }
+}
+
+/* ---------- result ---------- */
+function renderResult() {
+  stopTimer();
+  const total = state.order.length;
+  const score = state.score;
+  const pct = Math.round((score / total) * 100);
+  const time = Math.floor((Date.now() - state.startedAt) / 1000);
+  const stats = {};
+  state.order.forEach(qi => {
+    const q = QUESTIONS[qi];
+    const s = SECTIONS[q.section];
+    if (!stats[s.name]) stats[s.name] = { total: 0, correct: 0, color: s.color };
+    stats[s.name].total++;
+    if (state.answers[q.id] && state.answers[q.id].correct) stats[s.name].correct++;
+  });
+  const mistakes = state.order.filter(qi => !(state.answers[QUESTIONS[qi].id] && state.answers[QUESTIONS[qi].id].correct));
+
+  let best = getBest();
+  let newBest = false;
+  if (!state.reviewMode && state.order.length === QUESTIONS.length) {
+    if (!best || pct > best.pct) {
+      best = { pct, score, total, date: new Date().toISOString() };
+      setBest(best);
+      newBest = true;
+    }
+  }
+
+  const sectionRows = Object.entries(stats).map(([name, s]) => {
+    const p = Math.round((s.correct / s.total) * 100);
+    return `<div class="section-row">
+      <div class="section-name">${escapeHtml(name)}</div>
+      <div class="section-bar"><div class="section-fill" style="--c:${s.color};width:${p}%"></div></div>
+      <div class="section-score">${s.correct}/${s.total}</div>
+    </div>`;
+  }).join("");
+
+  const mistakeCards = mistakes.map(qi => {
+    const q = QUESTIONS[qi];
+    const a = state.answers[q.id];
+    return `<div class="mistake">
+      <div class="mistake-head">${sectionChip(q.section)}<span class="mistake-num">Вопрос ${q.id}</span></div>
+      <div class="mistake-q">${escapeHtml(q.title)}</div>
+      <div class="mistake-row"><b>Ваш ответ:</b> ${escapeHtml(a ? a.yourText : "—")}</div>
+      <div class="mistake-row"><b>Правильно:</b> ${escapeHtml(formatCorrectAnswer(q))}</div>
+      <div class="mistake-exp">${escapeHtml(q.explanation)}</div>
+    </div>`;
+  }).join("");
+
+  const message = pct >= 93
+    ? "Отлично. Вы можете восстановить лекцию и объяснить связи между блоками."
+    : pct >= 80
+      ? "Хорошо. Основные блоки на месте, осталось закрыть несколько пробелов."
+      : pct >= 60
+        ? "Нормально. Вернитесь к слабым блокам и пройдите тест ещё раз."
+        : "Пока рано останавливаться. Прочитайте конспект по слабым блокам и повторите попытку.";
+
+  topAction.innerHTML = `<button class="btn btn-ghost" id="restartTop" style="padding:10px 16px;font-size:13px">Начать заново</button>`;
+  $("#restartTop").addEventListener("click", renderStart);
+
+  app.innerHTML = `
+    <section class="result-card">
+      <div class="result-top">
+        <div class="ring" style="--p:${pct}"><div class="ring-value">${pct}<small>%</small></div></div>
+        <div class="result-info">
+          <h2>${score} из ${total}</h2>
+          <p>${message}</p>
+          <div class="result-stats">
+            <div class="result-stat"><b>${score}</b><span>верных</span></div>
+            <div class="result-stat"><b>${total - score}</b><span>ошибок</span></div>
+            <div class="result-stat"><b>${formatTime(time)}</b><span>время</span></div>
+            ${newBest ? `<div class="result-stat"><b>★</b><span>новый рекорд</span></div>` : ""}
+          </div>
+        </div>
+      </div>
+      <div class="result-section">
+        <h3>Результат по блокам</h3>
+        <div class="section-list">${sectionRows}</div>
+      </div>
+      <div class="result-section">
+        <h3>${mistakes.length ? "Что стоит повторить" : "Ошибок нет"}</h3>
+        ${mistakes.length ? `<div class="mistakes">${mistakeCards}</div>` : `<div class="empty-ok">Все вопросы этого прохода решены верно. Попробуйте пересказать лекцию по скелету без подсказок — это следующий уровень проверки.</div>`}
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-primary" id="againBtn">Пройти заново</button>
+        ${mistakes.length ? `<button class="btn btn-ghost" id="reviewBtn">Повторить ошибки (${mistakes.length})</button>` : ""}
+        <button class="btn btn-ghost" id="homeBtn">В начало</button>
+      </div>
+    </section>`;
+
+  $("#againBtn").addEventListener("click", () => startQuiz(QUESTIONS.map((_, i) => i)));
+  if (mistakes.length) $("#reviewBtn").addEventListener("click", () => reviewMistakes(mistakes));
+  $("#homeBtn").addEventListener("click", renderStart);
+}
+
+function reviewMistakes(mistakes) {
+  if (!mistakes || !mistakes.length) return;
+  startQuiz(mistakes.slice(), true);
+}
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", e => {
+  if (!state) return;
+  if (e.key === "Enter") {
+    const tag = document.activeElement ? document.activeElement.tagName : "";
+    if (tag === "SELECT" || tag === "TEXTAREA") return;
+    if (!state.checked) {
+      const btn = $("#checkBtn");
+      if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+    } else {
+      const next = $("#nextBtn");
+      if (next) { e.preventDefault(); next.click(); }
+    }
+    return;
+  }
+  if (state.checked) return;
+  const q = currentQuestion();
+  if ((q.type === "single" || q.type === "multi") && /^[1-9]$/.test(e.key)) {
+    const idx = Number(e.key) - 1;
+    const labels = $$(".option");
+    if (!labels[idx]) return;
+    const input = labels[idx].querySelector("input");
+    if (!input) return;
+    if (q.type === "multi") input.checked = !input.checked;
+    else input.checked = true;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    e.preventDefault();
+  }
+});
+
+renderStart();
+</script>
+</body>
+</html>

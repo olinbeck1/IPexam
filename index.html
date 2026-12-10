@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Учебные пакеты по лекциям «Интернет-программирование»</title>
+<style>
+  :root { --paper:#F4EFE6; --ink:#2B2620; --muted:#7A6E60; --line:#DED3C2; --card:#FFFDF8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:Georgia,'Times New Roman',serif; }
+  .wrap { max-width:1080px; margin:0 auto; padding:56px 24px 80px; }
+  header { border-bottom:2px solid var(--ink); padding-bottom:28px; margin-bottom:36px; }
+  .kicker { font-family:ui-monospace,Consolas,monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  h1 { font-size:clamp(30px,4.5vw,52px); line-height:1.05; margin:14px 0 16px; font-weight:500; }
+  .sub { font-size:19px; line-height:1.55; color:#4A4136; max-width:760px; margin:0; }
+  .note { margin-top:18px; font-size:14px; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-top:5px solid var(--accent); padding:22px 22px 20px; display:flex; flex-direction:column; }
+  .card-top { display:flex; justify-content:space-between; align-items:center; }
+  .num { font-family:ui-monospace,Consolas,monospace; font-size:13px; color:var(--accent); font-weight:700; }
+  .tag { font-family:ui-monospace,Consolas,monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line); padding:3px 7px; }
+  h2 { font-size:22px; line-height:1.2; margin:14px 0 8px; font-weight:600; }
+  .card p { font-size:15px; line-height:1.5; color:#4A4136; margin:0 0 14px; flex:1; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+  .meta span { font-family:ui-monospace,Consolas,monospace; font-size:10.5px; color:var(--muted); background:#F1E9DC; padding:3px 7px; }
+  .links { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { display:inline-block; padding:10px 14px; font-size:13px; text-decoration:none; color:var(--ink); border:1px solid var(--ink); background:transparent; }
+  .btn.primary { background:var(--ink); color:var(--paper); }
+  .btn:hover { opacity:.82; }
+  footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); line-height:1.6; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="kicker">Интернет-программирование · учебные пакеты</div>
+      <h1>Восемь лекций: конспект и тест</h1>
+      <p class="sub">К каждой лекции — сжатый конспект примерно на 15 страниц и интерактивный тест на 30 вопросов с разбором ошибок. Конспект объясняет логику темы и даёт скелет для пересказа; тест проверяет, что этот скелет действительно собрался.</p>
+      <p class="note">Файлы работают локально в браузере: тесту не нужен интернет. Прогресс и лучший результат сохраняются в localStorage браузера.</p>
+    </header>
+    <main class="grid">
+      <article class="card" style="--accent:#E05252">
+        <div class="card-top"><span class="num">01</span><span class="tag">лекция</span></div>
+        <h2>Путь запроса google.com</h2>
+        <p>Что происходит от нажатия Enter до отрисованной страницы: 14 остановок, DNS, TCP, TLS, HTTP, браузер и GPU.</p>
+        <div class="meta"><span>9 922 слов</span><span>30 вопросов</span><span>5 типов заданий</span></div>
+        <div class="links">
+          <a class="btn primary" href="google-com/google-com_quiz.html">Пройти тест</a>
+          <a class="btn" href="google-com/guide.md">Открыть конспект</a>
+        </div>
+      </article>
+      <article class="card" style="--accent:#C0562E">
+        <div class="card-top"><span class="num">02</span><span class="tag">лекция</span></div>
+        <h2>Git и GitHub</h2>
+        <p>Зачем нужен Git в веб-разработке, коммиты, ветки, слияния, удалённые репозитории, PR и CI/CD.</p>
+        <div class="meta"><span>7 078 слов</span><span>30 вопросов</span><span>5 типов заданий</span></div>
+        <div class="links">
+          <a class="btn primary" href="git/git_quiz.html">Пройти тест</a>
+          <a class="btn" href="git/guide.md">Открыть конспект</a>
+        </div>
+      </article>
+      <article class="card" style="--accent:#1F9BBB">
+        <div class="card-top"><span class="num">03</span><span class="tag">лекция</span></div>
+        <h2>HTTP и модель OSI</h2>
+        <p>Протокол как набор правил, семь уровней OSI, HTTPS, структура запроса и ответа, пять шагов до страницы.</p>
+        <div class="meta"><span>5 249 слов</span><span>30 вопросов</span><span>5 типов заданий</span></div>
+        <div class="links">
+          <a class="btn primary" href="http/http_quiz.html">Пройти тест</a>
+          <a class="btn" href="http/guide.md">Открыть конспект</a>
+        </div>
+      </article>
+      <article class="card" style="--accent:#C9971C">
+        <div class="card-top"><span class="num">04</span><span class="tag">лекция</span></div>
+        <h2>Введение в JavaScript</h2>
+        <p>Клиент и сервер, синтаксис и типы, массивы и строки, события и DOM, Node.js и Full-Stack.</p>
+        <div class="meta"><span>5 538 слов</span><span>30 вопросов</span><span>5 типов заданий</span></div>
+        <div class="links">
+          <a class="btn primary" href="javascript/javascript_quiz.html">Пройти тест</a>
+          <a class="btn" href="javascript/guide.md">Открыть конспект</a>
+        </div>
+      </article>
+      <article class="card" style="--accent:#1F9D55">
+        <div class="card-top"><span class="num">05</span><span class="tag">лекция</span></div>
+        <h2>Теги HTML</h2>
+        <p>49 тегов по категориям: базовые, форматирование, ссылки, блоки, вывод, формы и фреймы.</p>
+        <div class="meta"><span>7 175 слов</span><span>30 вопросов</span><span>5 типов заданий</span></div>
+        <div class="links">
+          <a class="btn primary" href="html-tags/html-tags_quiz.html">Пройти тест</a>
+          <a class="btn" href="html-tags/guide.md">Открыть конспект</a>
+        </div>
+      </article>
+      <article class="card" style="--accent:#8E44AD">
+        <div class="card-top"><span class="num">06</span><span class="tag">лекция</span></div>
+        <h2>Анатомия правил CSS</h2>
+        <p>Селектор, свойство, значение; теги, id, классы, дочерние, контекстные и соседние селекторы.</p>
+        <div class="meta"><span>4 860 слов</span><span>30 вопросов</span><span>5 типов заданий</span></div>
+        <div class="links">
+          <a class="btn primary" href="css-selectors/css-selectors_quiz.html">Пройти тест</a>
+          <a class="btn" href="css-selectors/guide.md">Открыть конспект</a>
+        </div>
+      </article>
+      <article class="card" style="--accent:#D98200">
+        <div class="card-top"><span class="num">07</span><span class="tag">лекция</span></div>
+        <h2>Блочная верстка</h2>
+        <p>div и span, блочная модель, padding, margin, border, width и height.</p>
+        <div class="meta"><span>4 737 слов</span><span>30 вопросов</span><span>5 типов заданий</span></div>
+        <div class="links">
+          <a class="btn primary" href="block-layout/block-layout_quiz.html">Пройти тест</a>
+          <a class="btn" href="block-layout/guide.md">Открыть конспект</a>
+        </div>
+      </article>
+      <article class="card" style="--accent:#4F6BED">
+        <div class="card-top"><span class="num">08</span><span class="tag">лекция</span></div>
+        <h2>Bootstrap</h2>
+        <p>Подключение, файловая структура, сетка из 12 колонок, типографика и 20 компонентов.</p>
+        <div class="meta"><span>5 980 слов</span><span>30 вопросов</span><span>5 типов заданий</span></div>
+        <div class="links">
+          <a class="btn primary" href="bootstrap/bootstrap_quiz.html">Пройти тест</a>
+          <a class="btn" href="bootstrap/guide.md">Открыть конспект</a>
+        </div>
+      </article>
+    </main>
+    <footer>Порядок карточек соответствует папке архива. Тесты используют пять типов заданий: один ответ, несколько ответов, вписанный ответ, сопоставление и расстановка по порядку. В каждом тесте последний вопрос собирает всю лекцию целиком.</footer>
+  </div>
+</body>
+</html>

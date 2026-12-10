@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP: от адреса до веб-страницы</title>
+<style>
+:root{--bg:#F3F4FA;--card:#fff;--text:#1E2233;--muted:#6B7280;--line:#E4E6F0;--accent:#5B5BD6;--accent-2:#7C5CE6;--ok:#16A34A;--ok-bg:#EAF7EF;--bad:#DC2626;--bad-bg:#FDECEC;--shadow:0 18px 50px rgba(30,34,51,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);background-image:radial-gradient(circle at 10% 0%,rgba(91,91,214,.08),transparent 40%),radial-gradient(circle at 90% 10%,rgba(124,92,230,.07),transparent 35%);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit}
+.app{max-width:940px;margin:0 auto;padding:28px 20px 64px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:15px}
+.brand-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 0 0 4px rgba(91,91,214,.12)}
+.brand small{color:var(--muted);font-weight:500}
+.btn{border:0;border-radius:14px;padding:14px 22px;font-weight:650;font-size:15px;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,opacity .18s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 10px 24px rgba(91,91,214,.28)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(91,91,214,.34)}
+.btn-primary:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--text)}
+.btn-ghost:hover{border-color:#C9CBE8;background:#FAFAFF}
+.btn-lg{padding:16px 28px;font-size:16px;border-radius:16px}
+.btn:focus-visible,.option:focus-within,select:focus-visible,input:focus-visible{outline:3px solid rgba(91,91,214,.28);outline-offset:2px}
+.hero{background:linear-gradient(160deg,#fff 0%,#F8F7FF 100%);border:1px solid var(--line);border-radius:28px;padding:44px;box-shadow:var(--shadow);position:relative;overflow:hidden;animation:rise .4s ease both}
+.hero::after{content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(91,91,214,.18),transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);background:#EEEDFF;padding:7px 12px;border-radius:99px;margin-bottom:18px}
+.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.08;letter-spacing:-.03em;margin:0 0 14px;max-width:740px;position:relative;z-index:1}
+.hero-sub{font-size:17px;line-height:1.55;color:var(--muted);max-width:660px;margin:0 0 22px;position:relative;z-index:1}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.hero-meta span{font-size:13px;color:#4B5563;background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:99px}
+.best{margin:14px 0 0;font-size:13px;color:var(--muted)}
+.how{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;animation:rise .45s ease both}
+.how h2{font-size:18px;margin:0 0 14px;letter-spacing:-.01em}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.how-item{background:#F8F8FD;border-radius:14px;padding:16px}
+.how-item span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.how-item b{display:block;font-size:14px;margin-bottom:4px}
+.how-item p{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.preview{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.preview .chip{font-size:12px;padding:6px 10px}
+.quiz-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:12px}
+.quiz-kicker{font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.quiz-count{font-size:22px;font-weight:750;letter-spacing:-.02em}
+.quiz-stats{display:flex;gap:18px;align-items:flex-end}
+.stat{text-align:right}
+.stat-num{display:block;font-size:20px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1}
+.stat-label{font-size:11px;color:var(--muted)}
+.progress{height:8px;background:#E7E8F2;border-radius:99px;overflow:hidden;margin-bottom:20px}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:var(--shadow);animation:rise .3s ease both}
+.q-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;font-size:12px;font-weight:650;padding:6px 10px;border-radius:8px;background:#F1F2F8;color:#4B5563;border:1px solid transparent;background:color-mix(in srgb,var(--chip,#5B5BD6) 10%,#fff);color:color-mix(in srgb,var(--chip,#5B5BD6) 82%,#000);border-color:color-mix(in srgb,var(--chip,#5B5BD6) 22%,#fff)}
+.type-label{font-size:12px;color:var(--muted)}
+.q-title{font-size:clamp(20px,3vw,25px);line-height:1.3;letter-spacing:-.02em;margin:0 0 10px}
+.q-help{color:var(--muted);font-size:14px;margin:0 0 18px}
+.answers{margin-top:18px}
+.options{display:grid;gap:10px}
+.option{display:flex;align-items:flex-start;gap:12px;padding:15px 16px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s;background:#fff;position:relative}
+.option:hover{border-color:#C9CBE8;background:#FAFAFF}
+.option input{position:absolute;opacity:0;pointer-events:none}
+.option .mark{width:20px;height:20px;border:2px solid #C9CCDA;border-radius:50%;flex:0 0 20px;margin-top:1px;position:relative;transition:.15s;background:#fff}
+.option.multi .mark{border-radius:6px}
+.option input:checked+.mark{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 4px #fff}
+.option.multi input:checked+.mark{box-shadow:none}
+.option.multi input:checked+.mark::after{content:"✓";color:#fff;font-size:13px;position:absolute;inset:0;display:grid;place-items:center}
+.option.selected{border-color:var(--accent);background:#F6F6FF}
+.option.correct{border-color:var(--ok);background:var(--ok-bg)}
+.option.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.option.correct .mark{border-color:var(--ok);background:var(--ok);box-shadow:inset 0 0 0 4px #fff}
+.option.wrong .mark{border-color:var(--bad);background:var(--bad);box-shadow:inset 0 0 0 4px #fff}
+.option-text{font-size:15px;line-height:1.45}
+.fill-input{width:100%;padding:16px 18px;font-size:17px;border:1.5px solid var(--line);border-radius:14px;outline:none;transition:.15s;background:#fff;color:var(--text)}
+.fill-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(91,91,214,.12)}
+.fill-input.correct{border-color:var(--ok);background:var(--ok-bg)}
+.fill-input.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.match-list{display:grid;gap:10px}
+.match-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+.match-left{font-weight:600;font-size:15px;line-height:1.35}
+.match-select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:14px;color:var(--text);outline:none;cursor:pointer}
+.match-select:focus{border-color:var(--accent)}
+.match-select.correct{border-color:var(--ok);background:var(--ok-bg)}
+.match-select.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.order-help{color:var(--muted);font-size:14px;margin:0 0 14px}
+.order-seq{display:flex;flex-wrap:wrap;gap:8px;min-height:58px;padding:12px;border:1.5px dashed #C9CCE6;border-radius:14px;background:#FAFAFF;margin-bottom:12px}
+.order-empty{color:#A0A3B5;font-size:14px;align-self:center}
+.order-pool{display:flex;flex-wrap:wrap;gap:8px}
+.chip-btn,.seq-chip{border:1.5px solid var(--line);background:#fff;color:var(--text);border-radius:12px;padding:10px 14px;font-size:14px;cursor:pointer;transition:.15s;font-family:inherit;text-align:left}
+.chip-btn:hover{border-color:var(--accent);background:#F6F6FF}
+.seq-chip{display:inline-flex;align-items:center;gap:8px;background:#F6F6FF;border-color:#D9D9F5}
+.seq-num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;flex:0 0 22px}
+.seq-chip.correct{border-color:var(--ok);background:var(--ok-bg)}
+.seq-chip.correct .seq-num{background:var(--ok)}
+.seq-chip.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.seq-chip.wrong .seq-num{background:var(--bad)}
+.chip-btn:disabled,.seq-chip:disabled{cursor:default;opacity:.9}
+.feedback{margin-top:18px;padding:18px;border-radius:16px;border:1px solid transparent;animation:rise .25s ease both}
+.feedback.ok{background:var(--ok-bg);border-color:#C7EBD4}
+.feedback.bad{background:var(--bad-bg);border-color:#F5C9C9}
+.feedback-head{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;margin-bottom:8px}
+.feedback.ok .feedback-head{color:#15803D}
+.feedback.bad .feedback-head{color:#B91C1C}
+.feedback-icon{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#16A34A;color:#fff;font-size:14px}
+.feedback.bad .feedback-icon{background:#DC2626}
+.feedback-correct{font-size:14px;margin-bottom:8px;color:#7F1D1D;line-height:1.45}
+.feedback-text{font-size:15px;line-height:1.55;color:#374151}
+.actions{margin-top:20px;display:flex;justify-content:flex-end}
+.result-card{background:#fff;border-radius:24px;padding:32px;box-shadow:var(--shadow);border:1px solid var(--line);animation:rise .35s ease both}
+.result-top{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.ring{--p:0;width:170px;height:170px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),#E9EAF3 0);display:grid;place-items:center;position:relative;flex:0 0 auto}
+.ring::before{content:"";width:132px;height:132px;border-radius:50%;background:#fff;grid-area:1/1}
+.ring-value{grid-area:1/1;position:relative;z-index:1;font-size:38px;font-weight:800;letter-spacing:-.03em}
+.ring-value small{font-size:16px;font-weight:600;color:var(--muted)}
+.result-info h2{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}
+.result-info p{margin:0;color:var(--muted);line-height:1.5}
+.result-stats{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap}
+.result-stat{background:#F7F7FC;border-radius:12px;padding:10px 14px}
+.result-stat b{display:block;font-size:18px}
+.result-stat span{font-size:12px;color:var(--muted)}
+.result-section{margin-top:28px}
+.result-section h3{font-size:16px;margin:0 0 12px;letter-spacing:-.01em}
+.section-list{display:grid;gap:8px}
+.section-row{display:grid;grid-template-columns:220px 1fr 52px;gap:12px;align-items:center;font-size:13px}
+.section-name{color:var(--text);line-height:1.3}
+.section-bar{height:8px;background:#EEF0F6;border-radius:99px;overflow:hidden}
+.section-fill{height:100%;border-radius:99px;background:var(--c);transition:width .5s ease}
+.section-score{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.mistakes{display:grid;gap:12px}
+.mistake{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.mistake-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.mistake-num{font-size:12px;color:var(--muted)}
+.mistake-q{font-weight:600;margin-bottom:8px;line-height:1.4}
+.mistake-row{font-size:14px;margin:3px 0;line-height:1.45}
+.mistake-row b{font-weight:600}
+.mistake-exp{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.empty-ok{background:var(--ok-bg);border:1px solid #C7EBD4;border-radius:14px;padding:16px;color:#15803D;font-size:14px;line-height:1.5}
+@media(max-width:700px){.how-grid{grid-template-columns:1fr}.hero{padding:30px 24px}.q-card{padding:22px 18px}.result-card{padding:24px 18px}.section-row{grid-template-columns:1fr 56px}.section-bar{display:none}.match-row{grid-template-columns:1fr}.quiz-count{font-size:19px}.result-top{gap:18px}.ring{width:140px;height:140px}.ring::before{width:108px;height:108px}.ring-value{font-size:32px}.brand small{display:none}.topbar{gap:10px}#topAction .btn{padding:8px 12px!important;font-size:12px!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="brand-dot"></span>Путь запроса <small>· интерактивный тест</small></div>
+    <div id="topAction"></div>
+  </div>
+  <main id="app"></main>
+</div>
+<script>
+
+const QUIZ_META = {"key": "http", "title": "HTTP: от адреса до веб-страницы", "subtitle": "Разберитесь, как браузер находит сервер, отправляет запрос и отображает ответ.", "badge": "Интерактивный тест · 30 вопросов", "chips": ["Протокол HTTP", "Семь уровней OSI", "DNS и TCP", "Запросы и ответы"], "how": [{"title": "Повторите путь", "text": "Проследите цепочку: URL → DNS → IP-адрес → TCP-соединение → HTTP-запрос → HTTP-ответ → отображение страницы."}, {"title": "Разберите устройство", "text": "Вспомните уровни OSI, роли клиента, прокси и сервера, а также части HTTP-запроса и HTTP-ответа."}, {"title": "Проверьте понимание", "text": "Ответьте на вопросы о назначении HTTP и HTTPS, кодах статуса и инструментах для отправки запросов."}], "kicker": "Тест по лекции", "reviewKicker": "Повторение ошибок", "confirm": "Начать тест заново? Текущий прогресс будет потерян."};
+const SECTIONS = {"protocol": {"name": "1. Протокол и назначение HTTP", "color": "#E05252"}, "osi-layers": {"name": "2. Семь уровней OSI", "color": "#E58A3A"}, "http-https": {"name": "3. HTTP, HTTPS и TCP", "color": "#D7A92E"}, "participants": {"name": "4. Браузер, прокси и сервер", "color": "#58A66A"}, "request": {"name": "5. Путь от URL к HTTP-запросу", "color": "#3C9C93"}, "response": {"name": "6. Структура HTTP-ответа", "color": "#4785C5"}, "tools": {"name": "7. Отправка запросов и инструменты", "color": "#8064B5"}, "whole": {"name": "Весь материал", "color": "#596579"}};
+const QUESTIONS = [{"id": 1, "section": "protocol", "type": "single", "title": "Почему текстовое представление HTTP удобно при отладке?", "options": [{"t": "Позволяет прочитать части запроса и ответа и проверить их содержимое", "ok": true}, {"t": "Заменяет необходимость устанавливать сетевое соединение", "ok": false}, {"t": "Гарантирует, что сервер никогда не вернёт ошибку", "ok": false}, {"t": "Ограничивает передачу только обычным текстом", "ok": false}], "explanation": "Читаемые строки HTTP помогают человеку проверить, например, метод запроса, адрес ресурса и статус ответа."}, {"id": 2, "section": "osi-layers", "type": "single", "title": "На каком уровне модели OSI находится HTTP?", "options": [{"t": "На прикладном уровне", "ok": true}, {"t": "На транспортном уровне", "ok": false}, {"t": "На сетевом уровне", "ok": false}, {"t": "На канальном уровне", "ok": false}], "explanation": "HTTP относится к прикладному уровню, где работают протоколы и программы веб-взаимодействия."}, {"id": 3, "section": "osi-layers", "type": "single", "title": "Что из перечисленного относится к физическому уровню OSI?", "options": [{"t": "Wi-Fi", "ok": true}, {"t": "IP-адрес", "ok": false}, {"t": "MAC-адрес", "ok": false}, {"t": "TCP", "ok": false}], "explanation": "В заметках Wi-Fi, Bluetooth и Ethernet приведены как примеры физического уровня."}, {"id": 4, "section": "osi-layers", "type": "single", "title": "Какой уровень связан с IP-адресами, пакетами и маршрутизатором?", "options": [{"t": "Сетевой", "ok": true}, {"t": "Канальный", "ok": false}, {"t": "Сеансовый", "ok": false}, {"t": "Уровень представления", "ok": false}], "explanation": "Сетевой уровень отвечает за передачу пакетов и в заметках связан с IP-адресами и маршрутизатором."}, {"id": 5, "section": "http-https", "type": "single", "title": "Как точнее всего описать HTTPS согласно лекции?", "options": [{"t": "Это HTTP, работающий поверх шифрования", "ok": true}, {"t": "Это HTML-страница, переданная без протокола", "ok": false}, {"t": "Это отдельный вид IP-адреса", "ok": false}, {"t": "Это протокол, который заменяет браузер", "ok": false}], "explanation": "HTTPS сохраняет HTTP-обмен, но добавляет к нему шифрование передаваемых данных."}, {"id": 6, "section": "participants", "type": "single", "title": "Какую роль может выполнять прокси-сервер во взаимодействии?", "options": [{"t": "Посредничать между клиентом и сервером", "ok": true}, {"t": "Заменять DNS и отображать готовую страницу в браузере", "ok": false}, {"t": "Преобразовывать HTTP в HTML-разметку", "ok": false}, {"t": "Выдавать браузеру MAC-адрес вместо ответа сервера", "ok": false}], "explanation": "Прокси расположен между клиентом и сервером и выступает посредником при обмене запросами и ответами."}, {"id": 7, "section": "request", "type": "single", "title": "Зачем в примере запроса указано поле HOST?", "options": [{"t": "Чтобы указать имя сайта, к которому обращается клиент", "ok": true}, {"t": "Чтобы сообщить серверу статус будущего ответа", "ok": false}, {"t": "Чтобы заменить URL и DNS-адрес", "ok": false}, {"t": "Чтобы указать тип сетевого кабеля клиента", "ok": false}], "explanation": "Поле HOST содержит имя сайта и помогает обозначить, к какому узлу относится запрос."}, {"id": 8, "section": "response", "type": "single", "title": "Что означает статус 404 в приведённых заметках?", "options": [{"t": "Ресурс не найден (Not Found)", "ok": true}, {"t": "Запрос успешно выполнен", "ok": false}, {"t": "На сервере произошла ошибка", "ok": false}, {"t": "Браузер завершил отображение страницы", "ok": false}], "explanation": "Код 404 обозначает Not Found, тогда как 200 указывает на выполнение запроса, а 500 — на ошибку сервера."}, {"id": 9, "section": "tools", "type": "single", "title": "Какой инструмент открывают в браузере клавишей F12 для изучения запросов?", "options": [{"t": "Инструменты разработчика", "ok": true}, {"t": "Команду DNS-сервера", "ok": false}, {"t": "Прокси-сервер", "ok": false}, {"t": "Редактор HTML, встроенный в HTTP", "ok": false}], "explanation": "Инструменты разработчика браузера открываются клавишей F12 и позволяют исследовать сетевой обмен."}, {"id": 10, "section": "osi-layers", "type": "multi", "title": "Какие утверждения о сетевых уровнях соответствуют заметкам?", "options": [{"t": "На транспортном уровне указаны TCP и UDP", "ok": true}, {"t": "На канальном уровне упомянуты кадры и MAC-адреса", "ok": true}, {"t": "HTTP отнесён к физическому уровню", "ok": false}, {"t": "Сетевой уровень связан с HTML-страницей", "ok": false}, {"t": "Сеансовый уровень отвечает за проверку MAC-адреса", "ok": false}], "explanation": "В модели из заметок TCP и UDP относятся к транспортному уровню, а кадры и MAC-адреса — к канальному."}, {"id": 11, "section": "tools", "type": "multi", "title": "Какие утверждения об инструментах обмена верны?", "options": [{"t": "curl можно использовать для отправки HTTP-запросов", "ok": true}, {"t": "Инструменты разработчика браузера открываются клавишей F12", "ok": true}, {"t": "telnet назван современным основным средством браузера", "ok": false}, {"t": "Обычный браузер может только принимать ответы, но не отправлять запросы", "ok": false}, {"t": "curl предназначен только для отображения HTML-страниц", "ok": false}], "explanation": "Заметки называют curl и инструменты разработчика средствами работы с HTTP, а telnet отмечают как устаревший."}, {"id": 12, "section": "request", "type": "fill", "title": "Заполните пропуск: в рассматриваемом пути к веб-странице HTTP передаётся после установления ______ на транспортном уровне.", "help": "Назовите транспортный протокол, указанный в последовательности действий лекции.", "accept": ["TCP", "tcp", "TCP-соединения", "TCP соединения"], "display": "TCP", "explanation": "В этой схеме DNS помогает получить IP-адрес, затем устанавливается TCP-соединение, поверх которого идёт HTTP-обмен."}, {"id": 13, "section": "osi-layers", "type": "match", "title": "Соотнесите уровень OSI с характерным понятием из заметок.", "pairs": [{"left": "Физический", "right": "Wi-Fi и Bluetooth"}, {"left": "Канальный", "right": "Кадры и MAC-адрес"}, {"left": "Сетевой", "right": "IP-адрес и маршрутизатор"}, {"left": "Прикладной", "right": "HTTP"}], "explanation": "Уровни OSI различаются задачами: от физической передачи и адресации до прикладного HTTP-обмена."}, {"id": 14, "section": "response", "type": "match", "title": "Соотнесите часть HTTP-ответа с её описанием.", "pairs": [{"left": "Статус ответа", "right": "Показывает результат обработки запроса, например 200 или 404"}, {"left": "Заголовки", "right": "Содержат служебные сведения об ответе"}, {"left": "Тело ответа", "right": "Содержит передаваемое содержимое"}], "explanation": "Ответ сервера включает статус, заголовки и тело, и каждая из этих частей выполняет свою роль."}, {"id": 15, "section": "whole", "type": "order", "title": "Расположите этапы пути от введённого URL до отображения страницы.", "items": ["Браузер получает URL-адрес", "DNS помогает получить IP-адрес", "Устанавливается TCP-соединение на транспортном уровне", "Клиент отправляет HTTP-запрос", "Сервер возвращает HTTP-ответ", "Браузер отображает веб-страницу"], "explanation": "Последовательность показывает, как от адреса через DNS и сетевой обмен браузер приходит к отображению страницы."}, {"id": 16, "section": "protocol", "type": "single", "title": "Почему текстовое представление HTTP помогает при отладке?", "options": [{"t": "По читаемым строкам запроса и ответа можно проверить их основные части.", "ok": true}, {"t": "Оно исключает необходимость получать ответ от сервера.", "ok": false}, {"t": "Оно гарантирует, что сервер всегда вернёт страницу без ошибок.", "ok": false}], "explanation": "Читаемые элементы HTTP-сообщения позволяют человеку исследовать запрос и ответ и находить ошибки в их структуре."}, {"id": 17, "section": "osi-layers", "type": "multi", "title": "Какие сочетания уровня OSI и его характеристик соответствуют лекции?", "options": [{"t": "Канальный — кадры, MAC-адреса и проверка целостности.", "ok": true}, {"t": "Сетевой — IP-адреса и маршрутизатор.", "ok": true}, {"t": "Физический — HTTP и HTML-страница.", "ok": false}, {"t": "Прикладной — TCP и UDP.", "ok": false}], "explanation": "Канальный уровень связан с кадрами и MAC-адресами, а сетевой — с IP-адресами и маршрутизацией пакетов."}, {"id": 18, "section": "http-https", "type": "single", "title": "Как в лекции объясняется отличие HTTPS от HTTP?", "options": [{"t": "HTTPS — это HTTP, работающий поверх шифрования.", "ok": true}, {"t": "HTTPS — это HTML-страница, передаваемая без протокола.", "ok": false}, {"t": "HTTPS — это название транспортного уровня вместо TCP.", "ok": false}], "explanation": "В лекции HTTPS раскрывается как HyperText Transfer Protocol Secure: тот же HTTP, но поверх шифрования."}, {"id": 19, "section": "request", "type": "fill", "title": "Заполните строку запроса, указывающую корневой ресурс и версию протокола.", "help": "Введите строку целиком; регистр и пробелы имеют значение.", "accept": ["GET / HTTP/1.1"], "display": "GET / HTTP/1.1", "explanation": "Строка GET / HTTP/1.1 указывает метод GET, корневой путь и версию HTTP 1.1."}, {"id": 20, "section": "osi-layers", "type": "match", "title": "Соотнесите уровни OSI с характеристиками из лекции.", "pairs": [{"left": "Физический", "right": "Wi-Fi, Bluetooth, Ethernet"}, {"left": "Транспортный", "right": "TCP и UDP"}, {"left": "Сеансовый", "right": "Поддержка соединения"}, {"left": "Представления", "right": "Кодирование, шифрование и преобразование форматов"}], "explanation": "Уровни OSI различаются задачами: от физической передачи и транспортировки до поддержки сеанса и преобразования данных."}, {"id": 21, "section": "request", "type": "single", "title": "Для чего в примере HTTP-запроса используется поле HOST?", "options": [{"t": "Чтобы указать имя сайта, к которому обращается запрос.", "ok": true}, {"t": "Чтобы сообщить IP-адрес компьютера пользователя.", "ok": false}, {"t": "Чтобы передать серверу статус ответа.", "ok": false}, {"t": "Чтобы заменить метод запроса и версию HTTP.", "ok": false}], "explanation": "Поле HOST содержит имя сайта, например www.google.com, и помогает указать, к какому сайту относится запрос."}, {"id": 22, "section": "whole", "type": "order", "title": "Расположите этапы от введённого адреса до получения HTTP-запроса сервером.", "items": ["Браузер получает введённый URL", "DNS помогает получить IP-адрес", "На транспортном уровне устанавливается TCP-соединение", "Клиент отправляет HTTP-запрос серверу"], "explanation": "Для описанной последовательности сначала нужен адрес и результат DNS, затем TCP-соединение, после чего передаётся HTTP-запрос."}, {"id": 23, "section": "response", "type": "single", "title": "Какой статус обозначает, что запрос выполнен?", "options": [{"t": "200", "ok": true}, {"t": "404", "ok": false}, {"t": "500", "ok": false}], "explanation": "В лекции статус 200 обозначает выполненный запрос, тогда как 404 и 500 указывают на ошибки."}, {"id": 24, "section": "tools", "type": "multi", "title": "Какие инструменты названы для отправки запросов или изучения HTTP-обмена?", "options": [{"t": "curl", "ok": true}, {"t": "Инструменты разработчика в браузере, открываемые клавишей F12", "ok": true}, {"t": "Маршрутизатор как средство просмотра HTTP-заголовков", "ok": false}, {"t": "Bluetooth как программа для отправки HTTP-запросов", "ok": false}], "explanation": "В лекции среди средств работы с HTTP названы curl и инструменты разработчика браузера, доступные по F12."}, {"id": 25, "section": "response", "type": "match", "title": "Соотнесите часть HTTP-ответа с её ролью.", "pairs": [{"left": "Статус ответа", "right": "Сообщает результат обработки запроса, например 200 или 404"}, {"left": "Заголовки ответа", "right": "Составная часть ответа, отдельная от статуса и тела"}, {"left": "Тело ответа", "right": "Составная часть, содержащая передаваемые данные"}], "explanation": "HTTP-ответ состоит из статуса, заголовков и тела, поэтому эти части важно не смешивать между собой."}, {"id": 26, "section": "participants", "type": "single", "title": "Какую роль может выполнять прокси между браузером и сервером?", "options": [{"t": "Быть посредником в обмене между клиентом и сервером.", "ok": true}, {"t": "Заменять DNS и создавать HTML-страницу вместо браузера.", "ok": false}, {"t": "Выполнять роль физического уровня сети.", "ok": false}], "explanation": "Прокси-сервер располагается между клиентом и сервером и выступает посредником при обмене запросами и ответами."}, {"id": 27, "section": "request", "type": "fill", "title": "Заполните название протокола, который помогает получить IP-адрес по имени сайта.", "help": "Введите аббревиатуру из трёх заглавных латинских букв.", "accept": ["DNS"], "display": "DNS", "explanation": "На пути от URL к соединению DNS помогает получить IP-адрес, необходимый для дальнейшего обмена."}, {"id": 28, "section": "osi-layers", "type": "order", "title": "Расположите уровни OSI снизу вверх.", "items": ["Физический", "Канальный", "Сетевой", "Транспортный", "Сеансовый", "Представления", "Прикладной"], "explanation": "Модель OSI в лекции рассматривается снизу вверх: от физического уровня к прикладному, где находится HTTP."}, {"id": 29, "section": "tools", "type": "single", "title": "Как в лекции охарактеризован telnet среди средств работы с HTTP?", "options": [{"t": "Как устаревший инструмент.", "ok": true}, {"t": "Как единственный способ открыть инструменты разработчика.", "ok": false}, {"t": "Как протокол, заменяющий HTTP в браузере.", "ok": false}], "explanation": "Telnet упоминается среди способов работы с запросами и ответами, но отмечается как устаревший инструмент."}, {"id": 30, "section": "whole", "type": "order", "title": "Расположите основные идеи лекции в логическую последовательность — от основы сетевого обмена до отображения страницы.", "items": ["Протокол задаёт общие правила обмена данными", "Уровни OSI распределяют задачи сетевого взаимодействия, а HTTP находится на прикладном уровне", "Браузер-клиент обращается к серверу; посредником может быть прокси", "После ввода URL DNS помогает получить IP-адрес", "На транспортном уровне устанавливается TCP-соединение", "Клиент отправляет HTTP-запрос, включающий метод, URI, версию и HOST", "Сервер возвращает ответ со статусом, заголовками и телом", "Браузер отображает веб-страницу"], "explanation": "Последовательность объединяет правила протокола, уровни сети, участников обмена и путь от URL через запрос и ответ к отображённой странице."}];
+
+const app = document.getElementById("app");
+const topAction = document.getElementById("topAction");
+const BEST_KEY = "quizBest_" + (QUIZ_META.key || "default") + "_v1";
+const TYPE_LABELS = {
+  single: "Один ответ",
+  multi: "Несколько ответов",
+  fill: "Впишите ответ",
+  match: "Сопоставьте",
+  order: "Расставьте по порядку"
+};
+
+let state = null;
+
+/* ---------- helpers ---------- */
+function $(sel, root = document) { return root.querySelector(sel); }
+function $$(sel, root = document) { return Array.from(root.querySelectorAll(sel)); }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function normalize(s) {
+  return String(s).toLowerCase().replace(/ё/g, "е").replace(/[.,;:!?()"«»]/g, " ").replace(/\s+/g, " ").trim();
+}
+function formatTime(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  const mm = String(m).padStart(2, "0"), ss = String(s).padStart(2, "0");
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+function getBest() {
+  try { return JSON.parse(localStorage.getItem(BEST_KEY)); } catch (e) { return null; }
+}
+function setBest(v) {
+  try { localStorage.setItem(BEST_KEY, JSON.stringify(v)); } catch (e) { /* ignore */ }
+}
+function currentQuestion() { return QUESTIONS[state.order[state.index]]; }
+function sectionChip(key) {
+  const s = SECTIONS[key];
+  return `<span class="chip" style="--chip:${s.color}">${escapeHtml(s.name)}</span>`;
+}
+
+/* ---------- start screen ---------- */
+function renderStart() {
+  stopTimer();
+  state = null;
+  topAction.innerHTML = "";
+  const best = getBest();
+  const bestText = best
+    ? `Лучший результат: ${best.score} из ${best.total} (${best.pct}%).`
+    : "Лучший результат появится после первого полного прохождения.";
+  const preview = Object.values(SECTIONS).map(s => `<span class="chip" style="--chip:${s.color}">${escapeHtml(s.name)}</span>`).join("");
+  const chips = (QUIZ_META.chips || []).map(c => `<span>${escapeHtml(c)}</span>`).join("");
+  const how = (QUIZ_META.how || []).map((h, i) => `<div class="how-item"><span>${i + 1}</span><b>${escapeHtml(h.title)}</b><p>${escapeHtml(h.text)}</p></div>`).join("");
+  app.innerHTML = `
+    <section class="hero">
+      <div class="hero-badge">${escapeHtml(QUIZ_META.badge || "Интерактивный тест · 30 вопросов")}</div>
+      <h1>${escapeHtml(QUIZ_META.title)}</h1>
+      <p class="hero-sub">${escapeHtml(QUIZ_META.subtitle || "")}</p>
+      <div class="hero-meta">${chips}</div>
+      <button class="btn btn-primary btn-lg" id="startBtn">Начать тест</button>
+      <p class="best">${bestText}</p>
+    </section>
+    <section class="how">
+      <h2>Как устроен тест</h2>
+      <div class="how-grid">${how}</div>
+      <div class="preview">${preview}</div>
+    </section>`;
+  $("#startBtn").addEventListener("click", () => startQuiz(QUESTIONS.map((_, i) => i)));
+}
+
+/* ---------- quiz ---------- */
+function startQuiz(order, reviewMode = false) {
+  stopTimer();
+  state = {
+    order, index: 0, answers: {}, score: 0, checked: false, reviewMode,
+    startedAt: Date.now(), timer: null, display: null, value: undefined,
+    match: null, orderSeq: []
+  };
+  state.timer = setInterval(updateTimer, 1000);
+  topAction.innerHTML = `<button class="btn btn-ghost" id="restartBtn" style="padding:10px 16px;font-size:13px">Начать заново</button>`;
+  $("#restartBtn").addEventListener("click", () => {
+    if (confirm(QUIZ_META.confirm || "Начать тест заново? Текущий прогресс будет потерян.")) renderStart();
+  });
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = currentQuestion();
+  state.checked = false;
+  prepareDisplay(q);
+  const total = state.order.length;
+  app.innerHTML = `
+    <div class="quiz-head">
+      <div>
+        <div class="quiz-kicker">${state.reviewMode ? (QUIZ_META.reviewKicker || "Повторение ошибок") : (QUIZ_META.kicker || "Тест по лекции")}</div>
+        <div class="quiz-count">Вопрос ${state.index + 1} из ${total}</div>
+      </div>
+      <div class="quiz-stats">
+        <div class="stat"><span class="stat-num" id="scoreNum">${state.score}</span><span class="stat-label">верно</span></div>
+        <div class="stat"><span class="stat-num" id="timer">00:00</span><span class="stat-label">время</span></div>
+      </div>
+    </div>
+    <div class="progress"><div class="progress-fill" id="progressFill" style="width:${(state.index / total) * 100}%"></div></div>
+    <section class="q-card">
+      <div class="q-meta">${sectionChip(q.section)}<span class="type-label">${TYPE_LABELS[q.type]}</span></div>
+      <h2 class="q-title">${escapeHtml(q.title)}</h2>
+      ${q.help ? `<p class="q-help">${escapeHtml(q.help)}</p>` : ""}
+      <div class="answers" id="answers">${answerAreaHTML(q)}</div>
+      <div class="feedback" id="feedback" hidden></div>
+      <div class="actions"><button class="btn btn-primary" id="checkBtn" disabled>Проверить</button></div>
+    </section>`;
+  attachAnswerEvents(q);
+  $("#checkBtn").addEventListener("click", checkAnswer);
+  updateCheckButton();
+}
+
+function prepareDisplay(q) {
+  state.display = {};
+  state.value = undefined;
+  state.match = null;
+  state.orderSeq = [];
+  if (q.type === "single" || q.type === "multi") {
+    state.display.options = shuffle(q.options.map((o, i) => ({ ...o, key: i })));
+    state.value = q.type === "multi" ? [] : undefined;
+  } else if (q.type === "fill") {
+    state.value = "";
+  } else if (q.type === "match") {
+    state.display.rights = shuffle(q.pairs.map((p, i) => ({ text: p.right, key: i })));
+    state.match = new Array(q.pairs.length).fill(-1);
+  } else if (q.type === "order") {
+    state.display.pool = shuffle(q.items.map((t, i) => ({ text: t, key: i })));
+  }
+}
+
+function answerAreaHTML(q) {
+  if (q.type === "single" || q.type === "multi") {
+    const cls = q.type === "multi" ? "option multi" : "option";
+    const inputType = q.type === "multi" ? "checkbox" : "radio";
+    return `<div class="options">${state.display.options.map((o, idx) => `
+      <label class="${cls}">
+        <input type="${inputType}" name="q" value="${idx}">
+        <span class="mark"></span>
+        <span class="option-text">${escapeHtml(o.t)}</span>
+      </label>`).join("")}</div>`;
+  }
+  if (q.type === "fill") {
+    return `<input class="fill-input" id="fillInput" type="text" autocomplete="off" spellcheck="false" placeholder="Ваш ответ">`;
+  }
+  if (q.type === "match") {
+    return `<div class="match-list">${q.pairs.map((p, i) => `
+      <div class="match-row">
+        <div class="match-left">${escapeHtml(p.left)}</div>
+        <select class="match-select" data-i="${i}">
+          <option value="-1">Выберите соответствие…</option>
+          ${state.display.rights.map(r => `<option value="${r.key}">${escapeHtml(r.text)}</option>`).join("")}
+        </select>
+      </div>`).join("")}</div>`;
+  }
+  if (q.type === "order") {
+    return `<p class="order-help">Нажимайте на карточки в правильном порядке. Нажмите на выбранную карточку, чтобы вернуть её назад. <b id="orderCount">Выбрано: 0 из ${q.items.length}</b> <button type="button" class="btn btn-ghost" id="orderReset" style="padding:6px 10px;font-size:12px;margin-left:6px">Сбросить</button></p>
+      <div class="order-seq" id="orderSeq"></div>
+      <div class="order-pool" id="orderPool"></div>`;
+  }
+  return "";
+}
+
+function attachAnswerEvents(q) {
+  if (q.type === "single") {
+    $$(".option").forEach(label => {
+      const input = label.querySelector("input");
+      input.addEventListener("change", () => {
+        state.value = Number(input.value);
+        $$(".option").forEach(l => l.classList.toggle("selected", l === label));
+        updateCheckButton();
+      });
+    });
+  } else if (q.type === "multi") {
+    $$(".option").forEach(label => {
+      const input = label.querySelector("input");
+      input.addEventListener("change", () => {
+        state.value = $$(".option input:checked").map(i => Number(i.value));
+        label.classList.toggle("selected", input.checked);
+        updateCheckButton();
+      });
+    });
+  } else if (q.type === "fill") {
+    const input = $("#fillInput");
+    input.addEventListener("input", () => {
+      state.value = input.value;
+      updateCheckButton();
+    });
+    input.focus();
+  } else if (q.type === "match") {
+    $$(".match-select").forEach(sel => {
+      sel.addEventListener("change", () => {
+        state.match[Number(sel.dataset.i)] = Number(sel.value);
+        updateCheckButton();
+      });
+    });
+  } else if (q.type === "order") {
+    $("#orderPool").addEventListener("click", e => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn || state.checked) return;
+      state.orderSeq.push(Number(btn.dataset.key));
+      renderOrder();
+      updateCheckButton();
+    });
+    $("#orderSeq").addEventListener("click", e => {
+      const btn = e.target.closest(".seq-chip");
+      if (!btn || state.checked) return;
+      const pos = Number(btn.dataset.pos);
+      state.orderSeq.splice(pos, 1);
+      renderOrder();
+      updateCheckButton();
+    });
+    $("#orderReset").addEventListener("click", () => {
+      if (state.checked) return;
+      state.orderSeq = [];
+      renderOrder();
+      updateCheckButton();
+    });
+    renderOrder();
+  }
+}
+
+function renderOrder() {
+  const q = currentQuestion();
+  const seqEl = $("#orderSeq"), poolEl = $("#orderPool");
+  if (!seqEl || !poolEl) return;
+  if (state.orderSeq.length === 0) {
+    seqEl.innerHTML = `<span class="order-empty">Нажимайте на карточки ниже в правильном порядке…</span>`;
+  } else {
+    seqEl.innerHTML = state.orderSeq.map((key, pos) => `
+      <button type="button" class="seq-chip" data-key="${key}" data-pos="${pos}">
+        <span class="seq-num">${pos + 1}</span>${escapeHtml(q.items[key])}
+      </button>`).join("");
+  }
+  poolEl.innerHTML = state.display.pool
+    .filter(item => !state.orderSeq.includes(item.key))
+    .map(item => `<button type="button" class="chip-btn" data-key="${item.key}">${escapeHtml(item.text)}</button>`)
+    .join("");
+  const cnt = $("#orderCount");
+  if (cnt) cnt.textContent = `Выбрано: ${state.orderSeq.length} из ${q.items.length}`;
+}
+
+function isAnswered() {
+  const q = currentQuestion();
+  if (q.type === "single") return typeof state.value === "number";
+  if (q.type === "multi") return Array.isArray(state.value) && state.value.length > 0;
+  if (q.type === "fill") return String(state.value || "").trim().length > 0;
+  if (q.type === "match") return state.match.every(v => v !== -1);
+  if (q.type === "order") return state.orderSeq.length === q.items.length;
+  return false;
+}
+
+function updateCheckButton() {
+  const btn = $("#checkBtn");
+  if (!btn) return;
+  btn.disabled = state.checked || !isAnswered();
+}
+
+function updateScore() {
+  const el = $("#scoreNum");
+  if (el) el.textContent = state.score;
+}
+
+function updateProgress() {
+  const el = $("#progressFill");
+  if (el) el.style.width = `${((state.index + 1) / state.order.length) * 100}%`;
+}
+
+function updateTimer() {
+  if (!state) return;
+  const el = $("#timer");
+  if (!el) return;
+  el.textContent = formatTime(Math.floor((Date.now() - state.startedAt) / 1000));
+}
+
+function stopTimer() {
+  if (state && state.timer) { clearInterval(state.timer); state.timer = null; }
+}
+/* ---------- checking ---------- */
+function checkAnswer() {
+  if (!state || state.checked) return;
+  const q = currentQuestion();
+  if (!isAnswered()) return;
+  state.checked = true;
+  let correct = false;
+  let correctText = "";
+
+  if (q.type === "single") {
+    correct = !!state.display.options[state.value].ok;
+    correctText = q.options.find(o => o.ok).t;
+    markOptions();
+  } else if (q.type === "multi") {
+    const chosen = new Set(state.value);
+    const ok = new Set(state.display.options.map((o, i) => (o.ok ? i : -1)).filter(i => i >= 0));
+    correct = chosen.size === ok.size && Array.from(chosen).every(i => ok.has(i));
+    correctText = q.options.filter(o => o.ok).map(o => o.t).join("; ");
+    markOptions();
+  } else if (q.type === "fill") {
+    correct = q.accept.some(a => normalize(a) === normalize(state.value));
+    correctText = q.display;
+    const input = $("#fillInput");
+    if (input) {
+      input.disabled = true;
+      input.classList.add(correct ? "correct" : "wrong");
+    }
+  } else if (q.type === "match") {
+    correct = state.match.every((v, i) => v === i);
+    correctText = q.pairs.map(p => `${p.left} → ${p.right}`).join("; ");
+    markMatch();
+  } else if (q.type === "order") {
+    correct = state.orderSeq.every((key, i) => key === i);
+    correctText = q.items.join(" → ");
+    markOrder();
+  }
+
+  state.answers[q.id] = { correct, yourText: formatYourAnswer(q) };
+  if (correct) state.score++;
+  updateScore();
+  updateProgress();
+  showFeedback(q, correct, correctText);
+}
+
+function markOptions() {
+  $$(".option").forEach((label, idx) => {
+    const input = label.querySelector("input");
+    const opt = state.display.options[idx];
+    input.disabled = true;
+    if (opt.ok) label.classList.add("correct");
+    if (input.checked && !opt.ok) label.classList.add("wrong");
+    label.classList.remove("selected");
+  });
+}
+
+function markMatch() {
+  $$(".match-select").forEach((sel, i) => {
+    sel.disabled = true;
+    sel.classList.add(state.match[i] === i ? "correct" : "wrong");
+  });
+}
+
+function markOrder() {
+  $$(".seq-chip").forEach((el, i) => {
+    el.classList.add(state.orderSeq[i] === i ? "correct" : "wrong");
+    el.disabled = true;
+  });
+  $$(".chip-btn").forEach(el => { el.disabled = true; });
+}
+
+function formatYourAnswer(q) {
+  if (q.type === "single") return state.display.options[state.value]?.t || "—";
+  if (q.type === "multi") return state.value.map(i => state.display.options[i].t).join("; ") || "—";
+  if (q.type === "fill") return state.value || "—";
+  if (q.type === "match") return q.pairs.map((p, i) => {
+    const r = state.display.rights.find(x => x.key === state.match[i]);
+    return `${p.left} → ${r ? r.text : "—"}`;
+  }).join("; ");
+  if (q.type === "order") return state.orderSeq.map(k => q.items[k]).join(" → ") || "—";
+  return "—";
+}
+
+function formatCorrectAnswer(q) {
+  if (q.type === "single") return q.options.find(o => o.ok).t;
+  if (q.type === "multi") return q.options.filter(o => o.ok).map(o => o.t).join("; ");
+  if (q.type === "fill") return q.display;
+  if (q.type === "match") return q.pairs.map(p => `${p.left} → ${p.right}`).join("; ");
+  if (q.type === "order") return q.items.join(" → ");
+  return "—";
+}
+
+function showFeedback(q, correct, correctText) {
+  const fb = $("#feedback");
+  if (!fb) return;
+  fb.hidden = false;
+  fb.className = "feedback " + (correct ? "ok" : "bad");
+  let html = `<div class="feedback-head"><span class="feedback-icon">${correct ? "✓" : "✕"}</span><span>${correct ? "Верно" : "Неверно"}</span></div>`;
+  if (!correct) {
+    html += `<div class="feedback-correct"><b>Правильный ответ:</b> ${escapeHtml(correctText)}</div>`;
+    if (q.type === "fill") html += `<div class="feedback-correct"><b>Ваш ответ:</b> ${escapeHtml(state.value || "—")}</div>`;
+  }
+  html += `<div class="feedback-text">${escapeHtml(q.explanation)}</div>`;
+  fb.innerHTML = html;
+  const actions = $(".actions");
+  const last = state.index === state.order.length - 1;
+  actions.innerHTML = `<button class="btn btn-primary" id="nextBtn">${last ? "Показать результат" : "Далее"}</button>`;
+  $("#nextBtn").addEventListener("click", nextQuestion);
+  $("#nextBtn").focus();
+  fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function nextQuestion() {
+  if (state.index < state.order.length - 1) {
+    state.index++;
+    renderQuestion();
+  } else {
+    renderResult();
+  }
+}
+
+/* ---------- result ---------- */
+function renderResult() {
+  stopTimer();
+  const total = state.order.length;
+  const score = state.score;
+  const pct = Math.round((score / total) * 100);
+  const time = Math.floor((Date.now() - state.startedAt) / 1000);
+  const stats = {};
+  state.order.forEach(qi => {
+    const q = QUESTIONS[qi];
+    const s = SECTIONS[q.section];
+    if (!stats[s.name]) stats[s.name] = { total: 0, correct: 0, color: s.color };
+    stats[s.name].total++;
+    if (state.answers[q.id] && state.answers[q.id].correct) stats[s.name].correct++;
+  });
+  const mistakes = state.order.filter(qi => !(state.answers[QUESTIONS[qi].id] && state.answers[QUESTIONS[qi].id].correct));
+
+  let best = getBest();
+  let newBest = false;
+  if (!state.reviewMode && state.order.length === QUESTIONS.length) {
+    if (!best || pct > best.pct) {
+      best = { pct, score, total, date: new Date().toISOString() };
+      setBest(best);
+      newBest = true;
+    }
+  }
+
+  const sectionRows = Object.entries(stats).map(([name, s]) => {
+    const p = Math.round((s.correct / s.total) * 100);
+    return `<div class="section-row">
+      <div class="section-name">${escapeHtml(name)}</div>
+      <div class="section-bar"><div class="section-fill" style="--c:${s.color};width:${p}%"></div></div>
+      <div class="section-score">${s.correct}/${s.total}</div>
+    </div>`;
+  }).join("");
+
+  const mistakeCards = mistakes.map(qi => {
+    const q = QUESTIONS[qi];
+    const a = state.answers[q.id];
+    return `<div class="mistake">
+      <div class="mistake-head">${sectionChip(q.section)}<span class="mistake-num">Вопрос ${q.id}</span></div>
+      <div class="mistake-q">${escapeHtml(q.title)}</div>
+      <div class="mistake-row"><b>Ваш ответ:</b> ${escapeHtml(a ? a.yourText : "—")}</div>
+      <div class="mistake-row"><b>Правильно:</b> ${escapeHtml(formatCorrectAnswer(q))}</div>
+      <div class="mistake-exp">${escapeHtml(q.explanation)}</div>
+    </div>`;
+  }).join("");
+
+  const message = pct >= 93
+    ? "Отлично. Вы можете восстановить лекцию и объяснить связи между блоками."
+    : pct >= 80
+      ? "Хорошо. Основные блоки на месте, осталось закрыть несколько пробелов."
+      : pct >= 60
+        ? "Нормально. Вернитесь к слабым блокам и пройдите тест ещё раз."
+        : "Пока рано останавливаться. Прочитайте конспект по слабым блокам и повторите попытку.";
+
+  topAction.innerHTML = `<button class="btn btn-ghost" id="restartTop" style="padding:10px 16px;font-size:13px">Начать заново</button>`;
+  $("#restartTop").addEventListener("click", renderStart);
+
+  app.innerHTML = `
+    <section class="result-card">
+      <div class="result-top">
+        <div class="ring" style="--p:${pct}"><div class="ring-value">${pct}<small>%</small></div></div>
+        <div class="result-info">
+          <h2>${score} из ${total}</h2>
+          <p>${message}</p>
+          <div class="result-stats">
+            <div class="result-stat"><b>${score}</b><span>верных</span></div>
+            <div class="result-stat"><b>${total - score}</b><span>ошибок</span></div>
+            <div class="result-stat"><b>${formatTime(time)}</b><span>время</span></div>
+            ${newBest ? `<div class="result-stat"><b>★</b><span>новый рекорд</span></div>` : ""}
+          </div>
+        </div>
+      </div>
+      <div class="result-section">
+        <h3>Результат по блокам</h3>
+        <div class="section-list">${sectionRows}</div>
+      </div>
+      <div class="result-section">
+        <h3>${mistakes.length ? "Что стоит повторить" : "Ошибок нет"}</h3>
+        ${mistakes.length ? `<div class="mistakes">${mistakeCards}</div>` : `<div class="empty-ok">Все вопросы этого прохода решены верно. Попробуйте пересказать лекцию по скелету без подсказок — это следующий уровень проверки.</div>`}
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-primary" id="againBtn">Пройти заново</button>
+        ${mistakes.length ? `<button class="btn btn-ghost" id="reviewBtn">Повторить ошибки (${mistakes.length})</button>` : ""}
+        <button class="btn btn-ghost" id="homeBtn">В начало</button>
+      </div>
+    </section>`;
+
+  $("#againBtn").addEventListener("click", () => startQuiz(QUESTIONS.map((_, i) => i)));
+  if (mistakes.length) $("#reviewBtn").addEventListener("click", () => reviewMistakes(mistakes));
+  $("#homeBtn").addEventListener("click", renderStart);
+}
+
+function reviewMistakes(mistakes) {
+  if (!mistakes || !mistakes.length) return;
+  startQuiz(mistakes.slice(), true);
+}
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", e => {
+  if (!state) return;
+  if (e.key === "Enter") {
+    const tag = document.activeElement ? document.activeElement.tagName : "";
+    if (tag === "SELECT" || tag === "TEXTAREA") return;
+    if (!state.checked) {
+      const btn = $("#checkBtn");
+      if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+    } else {
+      const next = $("#nextBtn");
+      if (next) { e.preventDefault(); next.click(); }
+    }
+    return;
+  }
+  if (state.checked) return;
+  const q = currentQuestion();
+  if ((q.type === "single" || q.type === "multi") && /^[1-9]$/.test(e.key)) {
+    const idx = Number(e.key) - 1;
+    const labels = $$(".option");
+    if (!labels[idx]) return;
+    const input = labels[idx].querySelector("input");
+    if (!input) return;
+    if (q.type === "multi") input.checked = !input.checked;
+    else input.checked = true;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    e.preventDefault();
+  }
+});
+
+renderStart();
+</script>
+</body>
+</html>

@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Теги HTML</title>
+<style>
+:root{--bg:#F3F4FA;--card:#fff;--text:#1E2233;--muted:#6B7280;--line:#E4E6F0;--accent:#5B5BD6;--accent-2:#7C5CE6;--ok:#16A34A;--ok-bg:#EAF7EF;--bad:#DC2626;--bad-bg:#FDECEC;--shadow:0 18px 50px rgba(30,34,51,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);background-image:radial-gradient(circle at 10% 0%,rgba(91,91,214,.08),transparent 40%),radial-gradient(circle at 90% 10%,rgba(124,92,230,.07),transparent 35%);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit}
+.app{max-width:940px;margin:0 auto;padding:28px 20px 64px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:15px}
+.brand-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 0 0 4px rgba(91,91,214,.12)}
+.brand small{color:var(--muted);font-weight:500}
+.btn{border:0;border-radius:14px;padding:14px 22px;font-weight:650;font-size:15px;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,opacity .18s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 10px 24px rgba(91,91,214,.28)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(91,91,214,.34)}
+.btn-primary:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--text)}
+.btn-ghost:hover{border-color:#C9CBE8;background:#FAFAFF}
+.btn-lg{padding:16px 28px;font-size:16px;border-radius:16px}
+.btn:focus-visible,.option:focus-within,select:focus-visible,input:focus-visible{outline:3px solid rgba(91,91,214,.28);outline-offset:2px}
+.hero{background:linear-gradient(160deg,#fff 0%,#F8F7FF 100%);border:1px solid var(--line);border-radius:28px;padding:44px;box-shadow:var(--shadow);position:relative;overflow:hidden;animation:rise .4s ease both}
+.hero::after{content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(91,91,214,.18),transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);background:#EEEDFF;padding:7px 12px;border-radius:99px;margin-bottom:18px}
+.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.08;letter-spacing:-.03em;margin:0 0 14px;max-width:740px;position:relative;z-index:1}
+.hero-sub{font-size:17px;line-height:1.55;color:var(--muted);max-width:660px;margin:0 0 22px;position:relative;z-index:1}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.hero-meta span{font-size:13px;color:#4B5563;background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:99px}
+.best{margin:14px 0 0;font-size:13px;color:var(--muted)}
+.how{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;animation:rise .45s ease both}
+.how h2{font-size:18px;margin:0 0 14px;letter-spacing:-.01em}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.how-item{background:#F8F8FD;border-radius:14px;padding:16px}
+.how-item span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.how-item b{display:block;font-size:14px;margin-bottom:4px}
+.how-item p{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.preview{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.preview .chip{font-size:12px;padding:6px 10px}
+.quiz-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:12px}
+.quiz-kicker{font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.quiz-count{font-size:22px;font-weight:750;letter-spacing:-.02em}
+.quiz-stats{display:flex;gap:18px;align-items:flex-end}
+.stat{text-align:right}
+.stat-num{display:block;font-size:20px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1}
+.stat-label{font-size:11px;color:var(--muted)}
+.progress{height:8px;background:#E7E8F2;border-radius:99px;overflow:hidden;margin-bottom:20px}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:var(--shadow);animation:rise .3s ease both}
+.q-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;font-size:12px;font-weight:650;padding:6px 10px;border-radius:8px;background:#F1F2F8;color:#4B5563;border:1px solid transparent;background:color-mix(in srgb,var(--chip,#5B5BD6) 10%,#fff);color:color-mix(in srgb,var(--chip,#5B5BD6) 82%,#000);border-color:color-mix(in srgb,var(--chip,#5B5BD6) 22%,#fff)}
+.type-label{font-size:12px;color:var(--muted)}
+.q-title{font-size:clamp(20px,3vw,25px);line-height:1.3;letter-spacing:-.02em;margin:0 0 10px}
+.q-help{color:var(--muted);font-size:14px;margin:0 0 18px}
+.answers{margin-top:18px}
+.options{display:grid;gap:10px}
+.option{display:flex;align-items:flex-start;gap:12px;padding:15px 16px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s;background:#fff;position:relative}
+.option:hover{border-color:#C9CBE8;background:#FAFAFF}
+.option input{position:absolute;opacity:0;pointer-events:none}
+.option .mark{width:20px;height:20px;border:2px solid #C9CCDA;border-radius:50%;flex:0 0 20px;margin-top:1px;position:relative;transition:.15s;background:#fff}
+.option.multi .mark{border-radius:6px}
+.option input:checked+.mark{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 4px #fff}
+.option.multi input:checked+.mark{box-shadow:none}
+.option.multi input:checked+.mark::after{content:"✓";color:#fff;font-size:13px;position:absolute;inset:0;display:grid;place-items:center}
+.option.selected{border-color:var(--accent);background:#F6F6FF}
+.option.correct{border-color:var(--ok);background:var(--ok-bg)}
+.option.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.option.correct .mark{border-color:var(--ok);background:var(--ok);box-shadow:inset 0 0 0 4px #fff}
+.option.wrong .mark{border-color:var(--bad);background:var(--bad);box-shadow:inset 0 0 0 4px #fff}
+.option-text{font-size:15px;line-height:1.45}
+.fill-input{width:100%;padding:16px 18px;font-size:17px;border:1.5px solid var(--line);border-radius:14px;outline:none;transition:.15s;background:#fff;color:var(--text)}
+.fill-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(91,91,214,.12)}
+.fill-input.correct{border-color:var(--ok);background:var(--ok-bg)}
+.fill-input.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.match-list{display:grid;gap:10px}
+.match-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+.match-left{font-weight:600;font-size:15px;line-height:1.35}
+.match-select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:14px;color:var(--text);outline:none;cursor:pointer}
+.match-select:focus{border-color:var(--accent)}
+.match-select.correct{border-color:var(--ok);background:var(--ok-bg)}
+.match-select.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.order-help{color:var(--muted);font-size:14px;margin:0 0 14px}
+.order-seq{display:flex;flex-wrap:wrap;gap:8px;min-height:58px;padding:12px;border:1.5px dashed #C9CCE6;border-radius:14px;background:#FAFAFF;margin-bottom:12px}
+.order-empty{color:#A0A3B5;font-size:14px;align-self:center}
+.order-pool{display:flex;flex-wrap:wrap;gap:8px}
+.chip-btn,.seq-chip{border:1.5px solid var(--line);background:#fff;color:var(--text);border-radius:12px;padding:10px 14px;font-size:14px;cursor:pointer;transition:.15s;font-family:inherit;text-align:left}
+.chip-btn:hover{border-color:var(--accent);background:#F6F6FF}
+.seq-chip{display:inline-flex;align-items:center;gap:8px;background:#F6F6FF;border-color:#D9D9F5}
+.seq-num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;flex:0 0 22px}
+.seq-chip.correct{border-color:var(--ok);background:var(--ok-bg)}
+.seq-chip.correct .seq-num{background:var(--ok)}
+.seq-chip.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.seq-chip.wrong .seq-num{background:var(--bad)}
+.chip-btn:disabled,.seq-chip:disabled{cursor:default;opacity:.9}
+.feedback{margin-top:18px;padding:18px;border-radius:16px;border:1px solid transparent;animation:rise .25s ease both}
+.feedback.ok{background:var(--ok-bg);border-color:#C7EBD4}
+.feedback.bad{background:var(--bad-bg);border-color:#F5C9C9}
+.feedback-head{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;margin-bottom:8px}
+.feedback.ok .feedback-head{color:#15803D}
+.feedback.bad .feedback-head{color:#B91C1C}
+.feedback-icon{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#16A34A;color:#fff;font-size:14px}
+.feedback.bad .feedback-icon{background:#DC2626}
+.feedback-correct{font-size:14px;margin-bottom:8px;color:#7F1D1D;line-height:1.45}
+.feedback-text{font-size:15px;line-height:1.55;color:#374151}
+.actions{margin-top:20px;display:flex;justify-content:flex-end}
+.result-card{background:#fff;border-radius:24px;padding:32px;box-shadow:var(--shadow);border:1px solid var(--line);animation:rise .35s ease both}
+.result-top{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.ring{--p:0;width:170px;height:170px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),#E9EAF3 0);display:grid;place-items:center;position:relative;flex:0 0 auto}
+.ring::before{content:"";width:132px;height:132px;border-radius:50%;background:#fff;grid-area:1/1}
+.ring-value{grid-area:1/1;position:relative;z-index:1;font-size:38px;font-weight:800;letter-spacing:-.03em}
+.ring-value small{font-size:16px;font-weight:600;color:var(--muted)}
+.result-info h2{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}
+.result-info p{margin:0;color:var(--muted);line-height:1.5}
+.result-stats{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap}
+.result-stat{background:#F7F7FC;border-radius:12px;padding:10px 14px}
+.result-stat b{display:block;font-size:18px}
+.result-stat span{font-size:12px;color:var(--muted)}
+.result-section{margin-top:28px}
+.result-section h3{font-size:16px;margin:0 0 12px;letter-spacing:-.01em}
+.section-list{display:grid;gap:8px}
+.section-row{display:grid;grid-template-columns:220px 1fr 52px;gap:12px;align-items:center;font-size:13px}
+.section-name{color:var(--text);line-height:1.3}
+.section-bar{height:8px;background:#EEF0F6;border-radius:99px;overflow:hidden}
+.section-fill{height:100%;border-radius:99px;background:var(--c);transition:width .5s ease}
+.section-score{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.mistakes{display:grid;gap:12px}
+.mistake{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.mistake-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.mistake-num{font-size:12px;color:var(--muted)}
+.mistake-q{font-weight:600;margin-bottom:8px;line-height:1.4}
+.mistake-row{font-size:14px;margin:3px 0;line-height:1.45}
+.mistake-row b{font-weight:600}
+.mistake-exp{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.empty-ok{background:var(--ok-bg);border:1px solid #C7EBD4;border-radius:14px;padding:16px;color:#15803D;font-size:14px;line-height:1.5}
+@media(max-width:700px){.how-grid{grid-template-columns:1fr}.hero{padding:30px 24px}.q-card{padding:22px 18px}.result-card{padding:24px 18px}.section-row{grid-template-columns:1fr 56px}.section-bar{display:none}.match-row{grid-template-columns:1fr}.quiz-count{font-size:19px}.result-top{gap:18px}.ring{width:140px;height:140px}.ring::before{width:108px;height:108px}.ring-value{font-size:32px}.brand small{display:none}.topbar{gap:10px}#topAction .btn{padding:8px 12px!important;font-size:12px!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="brand-dot"></span>Путь запроса <small>· интерактивный тест</small></div>
+    <div id="topAction"></div>
+  </div>
+  <main id="app"></main>
+</div>
+<script>
+
+const QUIZ_META = {"key": "html-tags", "title": "Теги HTML", "subtitle": "Каталог тегов по категориям: от каркаса документа до форм и устаревших фреймов", "badge": "Интерактивный тест · 30 вопросов", "chips": ["7 категорий", "Парные и одиночные теги", "Семантика и назначение", "Нумерация карточки сохранена"], "how": [{"title": "Вспоминайте категории", "text": "Сначала определите назначение группы: каркас, форматирование, ссылки, текстовые блоки, вывод, формы или фреймы."}, {"title": "Сверяйте назначение и парность", "text": "Различайте парные теги с открывающей и закрывающей частями, одиночные теги и специальные конструкции."}, {"title": "Разбирайте ошибки", "text": "Обратите особое внимание на семантические и устаревшие теги, структуру формы и порядок элементов HTML-документа."}], "kicker": "Тест по лекции", "reviewKicker": "Повторение ошибок", "confirm": "Начать тест заново? Текущий прогресс будет потерян."};
+const SECTIONS = {"basic": {"name": "1. Базовые теги и каркас документа", "color": "#E05252"}, "char-format": {"name": "2. Форматирование текста (Char Format)", "color": "#E8953A"}, "links": {"name": "3. Ссылки", "color": "#D4A82F"}, "blocks": {"name": "4. Текстовые блоки и семантика", "color": "#55A66F"}, "output": {"name": "5. Код и вывод (Output)", "color": "#399A9A"}, "input": {"name": "6. Формы и элементы ввода (Input)", "color": "#5578C8"}, "frames": {"name": "7. Фреймы", "color": "#8759A8"}, "whole": {"name": "8. Сборка HTML-документа", "color": "#596579"}};
+const QUESTIONS = [{"id": 1, "section": "basic", "type": "single", "title": "Какую роль выполняет <!DOCTYPE> согласно каталогу?", "options": [{"t": "Сообщает тип текущего документа", "ok": true}, {"t": "Обозначает начало видимого тела страницы", "ok": false}, {"t": "Создаёт абзац текста", "ok": false}, {"t": "Подключает таблицу стилей", "ok": false}], "explanation": "Декларация <!DOCTYPE> указывает тип документа и не является обычным парным HTML-тегом."}, {"id": 2, "section": "basic", "type": "single", "title": "Какой тег обозначает служебную часть документа с метаданными?", "options": [{"t": "<body>", "ok": false}, {"t": "<head>", "ok": true}, {"t": "<html>", "ok": false}, {"t": "<p>", "ok": false}], "explanation": "Тег <head> содержит служебные сведения документа и располагается перед видимой частью <body>."}, {"id": 3, "section": "basic", "type": "single", "title": "Какой одиночный тег предназначен для перевода строки?", "options": [{"t": "<hr>", "ok": false}, {"t": "<p>", "ok": false}, {"t": "<br>", "ok": true}, {"t": "<h1>", "ok": false}], "explanation": "Тег <br> создаёт разрыв строки внутри текста и в каталоге отнесён к одиночным тегам."}, {"id": 4, "section": "char-format", "type": "single", "title": "Какой тег передаёт смысловое усиление важности текста?", "options": [{"t": "<b>", "ok": false}, {"t": "<strong>", "ok": true}, {"t": "<big>", "ok": false}, {"t": "<u>", "ok": false}], "explanation": "Тег <strong> обозначает смысловое акцентирование, а не только визуальное жирное начертание."}, {"id": 5, "section": "blocks", "type": "single", "title": "Какой тег обозначает аббревиатуру и приведён в заметках с примером SQL?", "options": [{"t": "<acronym>", "ok": false}, {"t": "<cite>", "ok": false}, {"t": "<abbr>", "ok": true}, {"t": "<dfn>", "ok": false}], "explanation": "В каталоге <abbr> обозначает аббревиатуру, а SQL приведён как пример такого сокращения."}, {"id": 6, "section": "links", "type": "single", "title": "Какой тег в каталоге обозначает связь со стилями?", "options": [{"t": "<a>", "ok": false}, {"t": "<link>", "ok": true}, {"t": "<cite>", "ok": false}, {"t": "<form>", "ok": false}], "explanation": "Тег <link> связывает документ со стилями, тогда как <a> используется для ссылки."}, {"id": 7, "section": "blocks", "type": "single", "title": "Какой тег предназначен для короткой цитаты?", "options": [{"t": "<blockquote>", "ok": false}, {"t": "<q>", "ok": true}, {"t": "<ins>", "ok": false}, {"t": "<address>", "ok": false}], "explanation": "Тег <q> в каталоге обозначает короткую цитату, а <blockquote> — цитату отдельным блоком."}, {"id": 8, "section": "output", "type": "single", "title": "Какой тег обозначает вывод программы?", "options": [{"t": "<kbd>", "ok": false}, {"t": "<var>", "ok": false}, {"t": "<samp>", "ok": true}, {"t": "<code>", "ok": false}], "explanation": "Тег <samp> предназначен для вывода программы, а <code> обозначает компьютерный код."}, {"id": 9, "section": "input", "type": "single", "title": "Какой тег служит контейнером для элементов формы?", "options": [{"t": "<select>", "ok": false}, {"t": "<form>", "ok": true}, {"t": "<button>", "ok": false}, {"t": "<label>", "ok": false}], "explanation": "Тег <form> обозначает форму, внутри которой размещаются элементы интерфейса ввода."}, {"id": 10, "section": "char-format", "type": "multi", "title": "Выберите оба тега, которые в заметках помечены как устаревшие.", "options": [{"t": "<font>", "ok": true}, {"t": "<em>", "ok": false}, {"t": "<big>", "ok": true}, {"t": "<sup>", "ok": false}, {"t": "<bdo>", "ok": false}], "explanation": "В заметках <font> и <big> помечены как устаревшие, тогда как <em>, <sup> и <bdo> такой пометки не имеют."}, {"id": 11, "section": "input", "type": "multi", "title": "Выберите два элемента каталога, относящиеся к выбору значения в форме.", "options": [{"t": "<select>", "ok": true}, {"t": "<option>", "ok": true}, {"t": "<blockquote>", "ok": false}, {"t": "<textarea>", "ok": false}, {"t": "<legend>", "ok": false}], "explanation": "В каталоге <select> обозначает список выбора, а <option> является элементом этого списка."}, {"id": 12, "section": "char-format", "type": "fill", "title": "Вставьте название тега для нижнего индекса: <___>.", "help": "Укажите имя тега без угловых скобок.", "accept": ["sub"], "display": "<sub>", "explanation": "Тег `<sub>` размечает нижний индекс, например химическую формулу H₂O."}, {"id": 13, "section": "basic", "type": "match", "title": "Соотнесите базовый тег с его назначением.", "pairs": [{"left": "<html>", "right": "Корень документа"}, {"left": "<body>", "right": "Видимое содержимое"}, {"left": "<p>", "right": "Абзац"}, {"left": "<hr>", "right": "Горизонтальный разделитель"}], "explanation": "Эти четыре тега относятся к базовой категории, но отвечают за разные части и элементы документа."}, {"id": 14, "section": "output", "type": "match", "title": "Соотнесите тег категории Output с его назначением.", "pairs": [{"left": "<code>", "right": "Компьютерный код"}, {"left": "<samp>", "right": "Вывод программы"}, {"left": "<kbd>", "right": "Клавиатурный ввод"}, {"left": "<var>", "right": "Переменная"}], "explanation": "Категория Output объединяет элементы для представления кода, результата программы, клавиатурного ввода и переменных."}, {"id": 15, "section": "whole", "type": "order", "title": "Расположите части HTML-документа в правильном порядке.", "items": ["<!DOCTYPE html>", "<html>", "<head>…<\/head>", "<body>…<\/body>", "<\/html>"], "explanation": "Документ начинается с декларации типа, затем открывается корневой элемент с head и body и закрывается тегом <\/html>."}, {"id": 16, "section": "basic", "type": "single", "title": "Какой элемент в базовой категории обозначает тематический разделитель?", "options": [{"t": "<hr>", "ok": true}, {"t": "<br>", "ok": false}, {"t": "<p>", "ok": false}, {"t": "<head>", "ok": false}], "explanation": "Тег <hr> обозначает горизонтальный тематический разделитель, а <br> только переносит текст на следующую строку."}, {"id": 17, "section": "char-format", "type": "single", "title": "Какой тег задаёт направление текста?", "options": [{"t": "<bdo>", "ok": true}, {"t": "<sup>", "ok": false}, {"t": "<small>", "ok": false}, {"t": "<font>", "ok": false}], "explanation": "В категории Char Format тег <bdo> отвечает за направление текста, тогда как остальные варианты связаны с начертанием или размером."}, {"id": 18, "section": "char-format", "type": "multi", "title": "Выберите два тега, для которых в карточке указано акцентирование.", "options": [{"t": "<em>", "ok": true}, {"t": "<strong>", "ok": true}, {"t": "<i>", "ok": false}, {"t": "<b>", "ok": false}, {"t": "<sub>", "ok": false}], "explanation": "Карточка связывает с акцентированием теги <em> и <strong>, а <i> и <b> описывает через начертание."}, {"id": 19, "section": "basic", "type": "fill", "title": "Как называется тег заголовков от первого до шестого уровня?", "help": "Введите запись семейства тегов, используя номера уровней.", "accept": ["<h1>...<h6>", "<h1> ... <h6>", "h1-h6", "<h1>–<h6>"], "display": "<h1> ... <h6>", "explanation": "Семейство `<h1>`–`<h6>` задаёт шесть уровней заголовков, от главного к более низким."}, {"id": 20, "section": "output", "type": "match", "title": "Соотнесите тег из категории Output с его назначением.", "pairs": [{"left": "<code>", "right": "Компьютерный код"}, {"left": "<samp>", "right": "Вывод программы"}, {"left": "<kbd>", "right": "Клавиатура"}, {"left": "<var>", "right": "Переменные"}], "explanation": "Теги Output различают код, результат программы, клавиатурный ввод и переменные, поэтому их назначения не следует смешивать."}, {"id": 21, "section": "input", "type": "order", "title": "Расположите элементы в логике построения простой формы со списком вариантов.", "items": ["<form>", "<label>", "<select>", "<option>", "<button>"], "explanation": "Форма служит внешней конструкцией, а список содержит варианты; подпись и кнопка дополняют интерфейс ввода."}, {"id": 22, "section": "links", "type": "single", "title": "Какой тег в карточке отвечает за связь со стилями?", "options": [{"t": "<link>", "ok": true}, {"t": "<a>", "ok": false}, {"t": "<cite>", "ok": false}, {"t": "<style>", "ok": false}], "explanation": "В категории «Ссылки» тег <link> обозначен как связь со стилями, а тег <a> — как ссылка."}, {"id": 23, "section": "blocks", "type": "single", "title": "Как отличить тег короткой цитаты от блочной цитаты?", "options": [{"t": "<q>", "ok": true}, {"t": "<blockquote>", "ok": false}, {"t": "<cite>", "ok": false}, {"t": "<ins>", "ok": false}], "explanation": "Тег <q> в категории «Блоки» обозначает короткую цитату, а <blockquote> — цитату."}, {"id": 24, "section": "output", "type": "multi", "title": "Какие два тега в карточке помечены как устаревшие?", "options": [{"t": "<xmp>", "ok": true}, {"t": "<tt>", "ok": true}, {"t": "<pre>", "ok": false}, {"t": "<dfn>", "ok": false}, {"t": "<samp>", "ok": false}], "explanation": "В ветви Output пометка «устар.» стоит у <xmp> и <tt>, тогда как <pre> и остальные перечисленные теги имеют другие назначения."}, {"id": 25, "section": "input", "type": "fill", "title": "Как называется тег контейнера формы для выбора одного из вариантов списка?", "help": "Введите название тега в угловых скобках.", "accept": ["<select>", "select"], "display": "<select>", "explanation": "`<select>` создаёт список выбора; варианты внутри него оформляются тегами `<option>`."}, {"id": 26, "section": "blocks", "type": "match", "title": "Соотнесите тег категории «Блоки» с назначением.", "pairs": [{"left": "<abbr>", "right": "Аббревиатура"}, {"left": "<address>", "right": "Информация об авторе"}, {"left": "<del>", "right": "Перечёркнутый фрагмент"}, {"left": "<cite>", "right": "Источник цитаты"}], "explanation": "Эти теги описывают разные виды содержимого: аббревиатуру, сведения об авторе, удалённый фрагмент и источник цитаты."}, {"id": 27, "section": "basic", "type": "order", "title": "Расположите части каркаса документа в правильной последовательности.", "items": ["<!DOCTYPE>", "<html>", "<head>", "<body>", "<\/html>"], "explanation": "Декларация предшествует корневому элементу, а служебная часть <head> располагается перед видимым содержимым <body>."}, {"id": 28, "section": "frames", "type": "single", "title": "Что сообщает карточка о категории Frames?", "options": [{"t": "Это устаревшая технология фреймов, у ветви нет дочерних тегов на схеме", "ok": true}, {"t": "Это набор тегов для создания форм", "ok": false}, {"t": "Это категория тегов для форматирования символов", "ok": false}, {"t": "Это современный способ подключать стили", "ok": false}], "explanation": "Ветка Frames показана без дочерних тегов, а сама технология фреймов отмечена в конспекте как устаревшая."}, {"id": 29, "section": "char-format", "type": "single", "title": "Какой тег карточка отмечает как устаревший способ подчёркивания?", "options": [{"t": "<u>", "ok": true}, {"t": "<em>", "ok": false}, {"t": "<small>", "ok": false}, {"t": "<bdo>", "ok": false}], "explanation": "Тег <u> в категории Char Format подписан как подчёркивание и помечен «устар.», в отличие от остальных вариантов."}, {"id": 30, "section": "whole", "type": "order", "title": "Расположите этапы изучения каталога HTML в логике лекции: от каркаса документа к заключительной категории.", "items": ["Базовые теги: декларация, структура документа и основные элементы", "Char Format: начертание и акцентирование текста", "Ссылки: переходы и связь со стилями", "Блоки: цитаты, аббревиатуры и другие текстовые фрагменты", "Output: код, вывод программы, ввод с клавиатуры и переменные", "Input: форма и элементы интерфейса", "Frames: устаревшая технология фреймов"], "explanation": "Лекция строит обзор от базового каркаса через текстовые и функциональные категории к формам и устаревшим фреймам."}];
+
+const app = document.getElementById("app");
+const topAction = document.getElementById("topAction");
+const BEST_KEY = "quizBest_" + (QUIZ_META.key || "default") + "_v1";
+const TYPE_LABELS = {
+  single: "Один ответ",
+  multi: "Несколько ответов",
+  fill: "Впишите ответ",
+  match: "Сопоставьте",
+  order: "Расставьте по порядку"
+};
+
+let state = null;
+
+/* ---------- helpers ---------- */
+function $(sel, root = document) { return root.querySelector(sel); }
+function $$(sel, root = document) { return Array.from(root.querySelectorAll(sel)); }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function normalize(s) {
+  return String(s).toLowerCase().replace(/ё/g, "е").replace(/[.,;:!?()"«»]/g, " ").replace(/\s+/g, " ").trim();
+}
+function formatTime(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  const mm = String(m).padStart(2, "0"), ss = String(s).padStart(2, "0");
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+function getBest() {
+  try { return JSON.parse(localStorage.getItem(BEST_KEY)); } catch (e) { return null; }
+}
+function setBest(v) {
+  try { localStorage.setItem(BEST_KEY, JSON.stringify(v)); } catch (e) { /* ignore */ }
+}
+function currentQuestion() { return QUESTIONS[state.order[state.index]]; }
+function sectionChip(key) {
+  const s = SECTIONS[key];
+  return `<span class="chip" style="--chip:${s.color}">${escapeHtml(s.name)}</span>`;
+}
+
+/* ---------- start screen ---------- */
+function renderStart() {
+  stopTimer();
+  state = null;
+  topAction.innerHTML = "";
+  const best = getBest();
+  const bestText = best
+    ? `Лучший результат: ${best.score} из ${best.total} (${best.pct}%).`
+    : "Лучший результат появится после первого полного прохождения.";
+  const preview = Object.values(SECTIONS).map(s => `<span class="chip" style="--chip:${s.color}">${escapeHtml(s.name)}</span>`).join("");
+  const chips = (QUIZ_META.chips || []).map(c => `<span>${escapeHtml(c)}</span>`).join("");
+  const how = (QUIZ_META.how || []).map((h, i) => `<div class="how-item"><span>${i + 1}</span><b>${escapeHtml(h.title)}</b><p>${escapeHtml(h.text)}</p></div>`).join("");
+  app.innerHTML = `
+    <section class="hero">
+      <div class="hero-badge">${escapeHtml(QUIZ_META.badge || "Интерактивный тест · 30 вопросов")}</div>
+      <h1>${escapeHtml(QUIZ_META.title)}</h1>
+      <p class="hero-sub">${escapeHtml(QUIZ_META.subtitle || "")}</p>
+      <div class="hero-meta">${chips}</div>
+      <button class="btn btn-primary btn-lg" id="startBtn">Начать тест</button>
+      <p class="best">${bestText}</p>
+    </section>
+    <section class="how">
+      <h2>Как устроен тест</h2>
+      <div class="how-grid">${how}</div>
+      <div class="preview">${preview}</div>
+    </section>`;
+  $("#startBtn").addEventListener("click", () => startQuiz(QUESTIONS.map((_, i) => i)));
+}
+
+/* ---------- quiz ---------- */
+function startQuiz(order, reviewMode = false) {
+  stopTimer();
+  state = {
+    order, index: 0, answers: {}, score: 0, checked: false, reviewMode,
+    startedAt: Date.now(), timer: null, display: null, value: undefined,
+    match: null, orderSeq: []
+  };
+  state.timer = setInterval(updateTimer, 1000);
+  topAction.innerHTML = `<button class="btn btn-ghost" id="restartBtn" style="padding:10px 16px;font-size:13px">Начать заново</button>`;
+  $("#restartBtn").addEventListener("click", () => {
+    if (confirm(QUIZ_META.confirm || "Начать тест заново? Текущий прогресс будет потерян.")) renderStart();
+  });
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = currentQuestion();
+  state.checked = false;
+  prepareDisplay(q);
+  const total = state.order.length;
+  app.innerHTML = `
+    <div class="quiz-head">
+      <div>
+        <div class="quiz-kicker">${state.reviewMode ? (QUIZ_META.reviewKicker || "Повторение ошибок") : (QUIZ_META.kicker || "Тест по лекции")}</div>
+        <div class="quiz-count">Вопрос ${state.index + 1} из ${total}</div>
+      </div>
+      <div class="quiz-stats">
+        <div class="stat"><span class="stat-num" id="scoreNum">${state.score}</span><span class="stat-label">верно</span></div>
+        <div class="stat"><span class="stat-num" id="timer">00:00</span><span class="stat-label">время</span></div>
+      </div>
+    </div>
+    <div class="progress"><div class="progress-fill" id="progressFill" style="width:${(state.index / total) * 100}%"></div></div>
+    <section class="q-card">
+      <div class="q-meta">${sectionChip(q.section)}<span class="type-label">${TYPE_LABELS[q.type]}</span></div>
+      <h2 class="q-title">${escapeHtml(q.title)}</h2>
+      ${q.help ? `<p class="q-help">${escapeHtml(q.help)}</p>` : ""}
+      <div class="answers" id="answers">${answerAreaHTML(q)}</div>
+      <div class="feedback" id="feedback" hidden></div>
+      <div class="actions"><button class="btn btn-primary" id="checkBtn" disabled>Проверить</button></div>
+    </section>`;
+  attachAnswerEvents(q);
+  $("#checkBtn").addEventListener("click", checkAnswer);
+  updateCheckButton();
+}
+
+function prepareDisplay(q) {
+  state.display = {};
+  state.value = undefined;
+  state.match = null;
+  state.orderSeq = [];
+  if (q.type === "single" || q.type === "multi") {
+    state.display.options = shuffle(q.options.map((o, i) => ({ ...o, key: i })));
+    state.value = q.type === "multi" ? [] : undefined;
+  } else if (q.type === "fill") {
+    state.value = "";
+  } else if (q.type === "match") {
+    state.display.rights = shuffle(q.pairs.map((p, i) => ({ text: p.right, key: i })));
+    state.match = new Array(q.pairs.length).fill(-1);
+  } else if (q.type === "order") {
+    state.display.pool = shuffle(q.items.map((t, i) => ({ text: t, key: i })));
+  }
+}
+
+function answerAreaHTML(q) {
+  if (q.type === "single" || q.type === "multi") {
+    const cls = q.type === "multi" ? "option multi" : "option";
+    const inputType = q.type === "multi" ? "checkbox" : "radio";
+    return `<div class="options">${state.display.options.map((o, idx) => `
+      <label class="${cls}">
+        <input type="${inputType}" name="q" value="${idx}">
+        <span class="mark"></span>
+        <span class="option-text">${escapeHtml(o.t)}</span>
+      </label>`).join("")}</div>`;
+  }
+  if (q.type === "fill") {
+    return `<input class="fill-input" id="fillInput" type="text" autocomplete="off" spellcheck="false" placeholder="Ваш ответ">`;
+  }
+  if (q.type === "match") {
+    return `<div class="match-list">${q.pairs.map((p, i) => `
+      <div class="match-row">
+        <div class="match-left">${escapeHtml(p.left)}</div>
+        <select class="match-select" data-i="${i}">
+          <option value="-1">Выберите соответствие…</option>
+          ${state.display.rights.map(r => `<option value="${r.key}">${escapeHtml(r.text)}</option>`).join("")}
+        </select>
+      </div>`).join("")}</div>`;
+  }
+  if (q.type === "order") {
+    return `<p class="order-help">Нажимайте на карточки в правильном порядке. Нажмите на выбранную карточку, чтобы вернуть её назад. <b id="orderCount">Выбрано: 0 из ${q.items.length}</b> <button type="button" class="btn btn-ghost" id="orderReset" style="padding:6px 10px;font-size:12px;margin-left:6px">Сбросить</button></p>
+      <div class="order-seq" id="orderSeq"></div>
+      <div class="order-pool" id="orderPool"></div>`;
+  }
+  return "";
+}
+
+function attachAnswerEvents(q) {
+  if (q.type === "single") {
+    $$(".option").forEach(label => {
+      const input = label.querySelector("input");
+      input.addEventListener("change", () => {
+        state.value = Number(input.value);
+        $$(".option").forEach(l => l.classList.toggle("selected", l === label));
+        updateCheckButton();
+      });
+    });
+  } else if (q.type === "multi") {
+    $$(".option").forEach(label => {
+      const input = label.querySelector("input");
+      input.addEventListener("change", () => {
+        state.value = $$(".option input:checked").map(i => Number(i.value));
+        label.classList.toggle("selected", input.checked);
+        updateCheckButton();
+      });
+    });
+  } else if (q.type === "fill") {
+    const input = $("#fillInput");
+    input.addEventListener("input", () => {
+      state.value = input.value;
+      updateCheckButton();
+    });
+    input.focus();
+  } else if (q.type === "match") {
+    $$(".match-select").forEach(sel => {
+      sel.addEventListener("change", () => {
+        state.match[Number(sel.dataset.i)] = Number(sel.value);
+        updateCheckButton();
+      });
+    });
+  } else if (q.type === "order") {
+    $("#orderPool").addEventListener("click", e => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn || state.checked) return;
+      state.orderSeq.push(Number(btn.dataset.key));
+      renderOrder();
+      updateCheckButton();
+    });
+    $("#orderSeq").addEventListener("click", e => {
+      const btn = e.target.closest(".seq-chip");
+      if (!btn || state.checked) return;
+      const pos = Number(btn.dataset.pos);
+      state.orderSeq.splice(pos, 1);
+      renderOrder();
+      updateCheckButton();
+    });
+    $("#orderReset").addEventListener("click", () => {
+      if (state.checked) return;
+      state.orderSeq = [];
+      renderOrder();
+      updateCheckButton();
+    });
+    renderOrder();
+  }
+}
+
+function renderOrder() {
+  const q = currentQuestion();
+  const seqEl = $("#orderSeq"), poolEl = $("#orderPool");
+  if (!seqEl || !poolEl) return;
+  if (state.orderSeq.length === 0) {
+    seqEl.innerHTML = `<span class="order-empty">Нажимайте на карточки ниже в правильном порядке…</span>`;
+  } else {
+    seqEl.innerHTML = state.orderSeq.map((key, pos) => `
+      <button type="button" class="seq-chip" data-key="${key}" data-pos="${pos}">
+        <span class="seq-num">${pos + 1}</span>${escapeHtml(q.items[key])}
+      </button>`).join("");
+  }
+  poolEl.innerHTML = state.display.pool
+    .filter(item => !state.orderSeq.includes(item.key))
+    .map(item => `<button type="button" class="chip-btn" data-key="${item.key}">${escapeHtml(item.text)}</button>`)
+    .join("");
+  const cnt = $("#orderCount");
+  if (cnt) cnt.textContent = `Выбрано: ${state.orderSeq.length} из ${q.items.length}`;
+}
+
+function isAnswered() {
+  const q = currentQuestion();
+  if (q.type === "single") return typeof state.value === "number";
+  if (q.type === "multi") return Array.isArray(state.value) && state.value.length > 0;
+  if (q.type === "fill") return String(state.value || "").trim().length > 0;
+  if (q.type === "match") return state.match.every(v => v !== -1);
+  if (q.type === "order") return state.orderSeq.length === q.items.length;
+  return false;
+}
+
+function updateCheckButton() {
+  const btn = $("#checkBtn");
+  if (!btn) return;
+  btn.disabled = state.checked || !isAnswered();
+}
+
+function updateScore() {
+  const el = $("#scoreNum");
+  if (el) el.textContent = state.score;
+}
+
+function updateProgress() {
+  const el = $("#progressFill");
+  if (el) el.style.width = `${((state.index + 1) / state.order.length) * 100}%`;
+}
+
+function updateTimer() {
+  if (!state) return;
+  const el = $("#timer");
+  if (!el) return;
+  el.textContent = formatTime(Math.floor((Date.now() - state.startedAt) / 1000));
+}
+
+function stopTimer() {
+  if (state && state.timer) { clearInterval(state.timer); state.timer = null; }
+}
+/* ---------- checking ---------- */
+function checkAnswer() {
+  if (!state || state.checked) return;
+  const q = currentQuestion();
+  if (!isAnswered()) return;
+  state.checked = true;
+  let correct = false;
+  let correctText = "";
+
+  if (q.type === "single") {
+    correct = !!state.display.options[state.value].ok;
+    correctText = q.options.find(o => o.ok).t;
+    markOptions();
+  } else if (q.type === "multi") {
+    const chosen = new Set(state.value);
+    const ok = new Set(state.display.options.map((o, i) => (o.ok ? i : -1)).filter(i => i >= 0));
+    correct = chosen.size === ok.size && Array.from(chosen).every(i => ok.has(i));
+    correctText = q.options.filter(o => o.ok).map(o => o.t).join("; ");
+    markOptions();
+  } else if (q.type === "fill") {
+    correct = q.accept.some(a => normalize(a) === normalize(state.value));
+    correctText = q.display;
+    const input = $("#fillInput");
+    if (input) {
+      input.disabled = true;
+      input.classList.add(correct ? "correct" : "wrong");
+    }
+  } else if (q.type === "match") {
+    correct = state.match.every((v, i) => v === i);
+    correctText = q.pairs.map(p => `${p.left} → ${p.right}`).join("; ");
+    markMatch();
+  } else if (q.type === "order") {
+    correct = state.orderSeq.every((key, i) => key === i);
+    correctText = q.items.join(" → ");
+    markOrder();
+  }
+
+  state.answers[q.id] = { correct, yourText: formatYourAnswer(q) };
+  if (correct) state.score++;
+  updateScore();
+  updateProgress();
+  showFeedback(q, correct, correctText);
+}
+
+function markOptions() {
+  $$(".option").forEach((label, idx) => {
+    const input = label.querySelector("input");
+    const opt = state.display.options[idx];
+    input.disabled = true;
+    if (opt.ok) label.classList.add("correct");
+    if (input.checked && !opt.ok) label.classList.add("wrong");
+    label.classList.remove("selected");
+  });
+}
+
+function markMatch() {
+  $$(".match-select").forEach((sel, i) => {
+    sel.disabled = true;
+    sel.classList.add(state.match[i] === i ? "correct" : "wrong");
+  });
+}
+
+function markOrder() {
+  $$(".seq-chip").forEach((el, i) => {
+    el.classList.add(state.orderSeq[i] === i ? "correct" : "wrong");
+    el.disabled = true;
+  });
+  $$(".chip-btn").forEach(el => { el.disabled = true; });
+}
+
+function formatYourAnswer(q) {
+  if (q.type === "single") return state.display.options[state.value]?.t || "—";
+  if (q.type === "multi") return state.value.map(i => state.display.options[i].t).join("; ") || "—";
+  if (q.type === "fill") return state.value || "—";
+  if (q.type === "match") return q.pairs.map((p, i) => {
+    const r = state.display.rights.find(x => x.key === state.match[i]);
+    return `${p.left} → ${r ? r.text : "—"}`;
+  }).join("; ");
+  if (q.type === "order") return state.orderSeq.map(k => q.items[k]).join(" → ") || "—";
+  return "—";
+}
+
+function formatCorrectAnswer(q) {
+  if (q.type === "single") return q.options.find(o => o.ok).t;
+  if (q.type === "multi") return q.options.filter(o => o.ok).map(o => o.t).join("; ");
+  if (q.type === "fill") return q.display;
+  if (q.type === "match") return q.pairs.map(p => `${p.left} → ${p.right}`).join("; ");
+  if (q.type === "order") return q.items.join(" → ");
+  return "—";
+}
+
+function showFeedback(q, correct, correctText) {
+  const fb = $("#feedback");
+  if (!fb) return;
+  fb.hidden = false;
+  fb.className = "feedback " + (correct ? "ok" : "bad");
+  let html = `<div class="feedback-head"><span class="feedback-icon">${correct ? "✓" : "✕"}</span><span>${correct ? "Верно" : "Неверно"}</span></div>`;
+  if (!correct) {
+    html += `<div class="feedback-correct"><b>Правильный ответ:</b> ${escapeHtml(correctText)}</div>`;
+    if (q.type === "fill") html += `<div class="feedback-correct"><b>Ваш ответ:</b> ${escapeHtml(state.value || "—")}</div>`;
+  }
+  html += `<div class="feedback-text">${escapeHtml(q.explanation)}</div>`;
+  fb.innerHTML = html;
+  const actions = $(".actions");
+  const last = state.index === state.order.length - 1;
+  actions.innerHTML = `<button class="btn btn-primary" id="nextBtn">${last ? "Показать результат" : "Далее"}</button>`;
+  $("#nextBtn").addEventListener("click", nextQuestion);
+  $("#nextBtn").focus();
+  fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function nextQuestion() {
+  if (state.index < state.order.length - 1) {
+    state.index++;
+    renderQuestion();
+  } else {
+    renderResult();
+  }
+}
+
+/* ---------- result ---------- */
+function renderResult() {
+  stopTimer();
+  const total = state.order.length;
+  const score = state.score;
+  const pct = Math.round((score / total) * 100);
+  const time = Math.floor((Date.now() - state.startedAt) / 1000);
+  const stats = {};
+  state.order.forEach(qi => {
+    const q = QUESTIONS[qi];
+    const s = SECTIONS[q.section];
+    if (!stats[s.name]) stats[s.name] = { total: 0, correct: 0, color: s.color };
+    stats[s.name].total++;
+    if (state.answers[q.id] && state.answers[q.id].correct) stats[s.name].correct++;
+  });
+  const mistakes = state.order.filter(qi => !(state.answers[QUESTIONS[qi].id] && state.answers[QUESTIONS[qi].id].correct));
+
+  let best = getBest();
+  let newBest = false;
+  if (!state.reviewMode && state.order.length === QUESTIONS.length) {
+    if (!best || pct > best.pct) {
+      best = { pct, score, total, date: new Date().toISOString() };
+      setBest(best);
+      newBest = true;
+    }
+  }
+
+  const sectionRows = Object.entries(stats).map(([name, s]) => {
+    const p = Math.round((s.correct / s.total) * 100);
+    return `<div class="section-row">
+      <div class="section-name">${escapeHtml(name)}</div>
+      <div class="section-bar"><div class="section-fill" style="--c:${s.color};width:${p}%"></div></div>
+      <div class="section-score">${s.correct}/${s.total}</div>
+    </div>`;
+  }).join("");
+
+  const mistakeCards = mistakes.map(qi => {
+    const q = QUESTIONS[qi];
+    const a = state.answers[q.id];
+    return `<div class="mistake">
+      <div class="mistake-head">${sectionChip(q.section)}<span class="mistake-num">Вопрос ${q.id}</span></div>
+      <div class="mistake-q">${escapeHtml(q.title)}</div>
+      <div class="mistake-row"><b>Ваш ответ:</b> ${escapeHtml(a ? a.yourText : "—")}</div>
+      <div class="mistake-row"><b>Правильно:</b> ${escapeHtml(formatCorrectAnswer(q))}</div>
+      <div class="mistake-exp">${escapeHtml(q.explanation)}</div>
+    </div>`;
+  }).join("");
+
+  const message = pct >= 93
+    ? "Отлично. Вы можете восстановить лекцию и объяснить связи между блоками."
+    : pct >= 80
+      ? "Хорошо. Основные блоки на месте, осталось закрыть несколько пробелов."
+      : pct >= 60
+        ? "Нормально. Вернитесь к слабым блокам и пройдите тест ещё раз."
+        : "Пока рано останавливаться. Прочитайте конспект по слабым блокам и повторите попытку.";
+
+  topAction.innerHTML = `<button class="btn btn-ghost" id="restartTop" style="padding:10px 16px;font-size:13px">Начать заново</button>`;
+  $("#restartTop").addEventListener("click", renderStart);
+
+  app.innerHTML = `
+    <section class="result-card">
+      <div class="result-top">
+        <div class="ring" style="--p:${pct}"><div class="ring-value">${pct}<small>%</small></div></div>
+        <div class="result-info">
+          <h2>${score} из ${total}</h2>
+          <p>${message}</p>
+          <div class="result-stats">
+            <div class="result-stat"><b>${score}</b><span>верных</span></div>
+            <div class="result-stat"><b>${total - score}</b><span>ошибок</span></div>
+            <div class="result-stat"><b>${formatTime(time)}</b><span>время</span></div>
+            ${newBest ? `<div class="result-stat"><b>★</b><span>новый рекорд</span></div>` : ""}
+          </div>
+        </div>
+      </div>
+      <div class="result-section">
+        <h3>Результат по блокам</h3>
+        <div class="section-list">${sectionRows}</div>
+      </div>
+      <div class="result-section">
+        <h3>${mistakes.length ? "Что стоит повторить" : "Ошибок нет"}</h3>
+        ${mistakes.length ? `<div class="mistakes">${mistakeCards}</div>` : `<div class="empty-ok">Все вопросы этого прохода решены верно. Попробуйте пересказать лекцию по скелету без подсказок — это следующий уровень проверки.</div>`}
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-primary" id="againBtn">Пройти заново</button>
+        ${mistakes.length ? `<button class="btn btn-ghost" id="reviewBtn">Повторить ошибки (${mistakes.length})</button>` : ""}
+        <button class="btn btn-ghost" id="homeBtn">В начало</button>
+      </div>
+    </section>`;
+
+  $("#againBtn").addEventListener("click", () => startQuiz(QUESTIONS.map((_, i) => i)));
+  if (mistakes.length) $("#reviewBtn").addEventListener("click", () => reviewMistakes(mistakes));
+  $("#homeBtn").addEventListener("click", renderStart);
+}
+
+function reviewMistakes(mistakes) {
+  if (!mistakes || !mistakes.length) return;
+  startQuiz(mistakes.slice(), true);
+}
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", e => {
+  if (!state) return;
+  if (e.key === "Enter") {
+    const tag = document.activeElement ? document.activeElement.tagName : "";
+    if (tag === "SELECT" || tag === "TEXTAREA") return;
+    if (!state.checked) {
+      const btn = $("#checkBtn");
+      if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+    } else {
+      const next = $("#nextBtn");
+      if (next) { e.preventDefault(); next.click(); }
+    }
+    return;
+  }
+  if (state.checked) return;
+  const q = currentQuestion();
+  if ((q.type === "single" || q.type === "multi") && /^[1-9]$/.test(e.key)) {
+    const idx = Number(e.key) - 1;
+    const labels = $$(".option");
+    if (!labels[idx]) return;
+    const input = labels[idx].querySelector("input");
+    if (!input) return;
+    if (q.type === "multi") input.checked = !input.checked;
+    else input.checked = true;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    e.preventDefault();
+  }
+});
+
+renderStart();
+</script>
+</body>
+</html>
